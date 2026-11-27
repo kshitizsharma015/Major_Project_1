@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+python-multipart
+crewai
+google-genai
+pillow
+imagehash
+pydantic
+python-dotenv
