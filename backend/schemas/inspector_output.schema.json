@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "InspectorAgentOutput",
+  "type": "object",
+  "required": ["defects_detected", "severity", "affects_usability", "usability_note"],
+  "properties": {
+    "defects_detected": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["scratch", "dent", "screen crack", "discoloration", "missing button", "cable fray", "stain", "corrosion"]
+      },
+      "description": "List of visible defects detected in the product image"
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["None / Like New", "Minor Cosmetic", "Moderate Damage", "Functional Risk"],
+      "description": "Overall damage severity classification"
+    },
+    "affects_usability": {
+      "type": "boolean",
+      "description": "Whether the detected defects impact daily usability"
+    },
+    "usability_note": {
+      "type": "string",
+      "minLength": 1,
+      "description": "One-sentence explanation of usability impact"
+    }
+  },
+  "additionalProperties": false
+}
