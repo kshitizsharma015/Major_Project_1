@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "PricingTrustAgentOutput",
+  "type": "object",
+  "required": ["fair_price_range", "seller_trust"],
+  "properties": {
+    "fair_price_range": {
+      "type": "object",
+      "required": ["min_price", "recommended_price", "max_price", "severity", "depreciation_multiplier", "base_price"],
+      "properties": {
+        "min_price": { "type": "number", "minimum": 0 },
+        "recommended_price": { "type": "number", "minimum": 0 },
+        "max_price": { "type": "number", "minimum": 0 },
+        "severity": { "type": "string", "enum": ["None / Like New", "Minor Cosmetic", "Moderate Damage", "Functional Risk"] },
+        "depreciation_multiplier": { "type": "number", "minimum": 0, "maximum": 1 },
+        "base_price": { "type": "number", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "seller_trust": {
+      "type": "object",
+      "required": ["seller_id", "name", "trust_score", "reliability_tier", "past_listings", "accurate_disclosures", "accuracy_rate_pct", "disputes", "summary"],
+      "properties": {
+        "seller_id": { "type": "string", "pattern": "^seller_[1-3]$" },
+        "name": { "type": "string" },
+        "trust_score": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "reliability_tier": { "type": "string", "enum": ["Excellent", "Good", "Fair", "Poor"] },
+        "past_listings": { "type": "integer", "minimum": 0 },
+        "accurate_disclosures": { "type": "integer", "minimum": 0 },
+        "accuracy_rate_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "disputes": { "type": "integer", "minimum": 0 },
+        "summary": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
