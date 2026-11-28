@@ -4,6 +4,9 @@ from fastapi.staticfiles import StaticFiles
 import os
 import shutil
 import uuid
+import random
+import string
+import time
 
 # Import agents and pipeline
 import sys
@@ -28,6 +31,23 @@ uploads_dir = os.path.join(os.path.dirname(__file__), "uploads")
 os.makedirs(uploads_dir, exist_ok=True)
 app.mount("/uploads", StaticFiles(directory=uploads_dir), name="uploads")
 
+# Session code storage: {code: expiry_timestamp}
+session_codes = {}
+
+
+def generate_session_code():
+    """Generate a random 4-character alphanumeric session code."""
+    code = ''.join(random.choices(string.ascii_uppercase + string.digits, k=4))
+    session_codes[code] = time.time() + 600  # 10 minutes expiry
+    return code
+
+
+@app.get("/api/session-code")
+async def get_session_code():
+    """Generate a new proof-of-possession session code."""
+    code = generate_session_code()
+    return {"session_code": code, "expires_in": 600}
+
 
 @app.get("/health")
 async def health():
@@ -40,7 +60,8 @@ async def analyze_listing(
     product_name: str = Form(...),
     category: str = Form(...),
     base_price: float = Form(...),
-    seller_id: str = Form(...)
+    seller_id: str = Form(...),
+    session_code: str = Form(None)
 ):
     """
     Analyze a product listing: upload image, run all 4 agents, save result.
@@ -50,6 +71,13 @@ async def analyze_listing(
         get_seller_trust(seller_id)
     except ValueError:
         raise HTTPException(status_code=400, detail=f"Invalid seller_id: {seller_id}")
+    
+    # Validate session_code if provided
+    if session_code and session_code not in session_codes:
+        raise HTTPException(status_code=400, detail=f"Invalid or expired session_code: {session_code}")
+    if session_code and time.time() > session_codes[session_code]:
+        del session_codes[session_code]
+        raise HTTPException(status_code=400, detail=f"Session code expired: {session_code}")
     
     # Save uploaded image
     ext = os.path.splitext(image.filename)[1] or ".jpg"
@@ -66,7 +94,8 @@ async def analyze_listing(
             product_name=product_name,
             category=category,
             base_price=base_price,
-            seller_id=seller_id
+            seller_id=seller_id,
+            session_code=session_code
         )
         return {"success": True, "listing": listing}
     except Exception as e:
