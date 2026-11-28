@@ -31,7 +31,8 @@ def run_full_pipeline(
     product_name: str,
     category: str,
     base_price: float,
-    seller_id: str
+    seller_id: str,
+    session_code: str = None
 ) -> Dict[str, Any]:
     """
     Orchestrate all 4 agents sequentially and save the result.
@@ -41,7 +42,7 @@ def run_full_pipeline(
     listing_id = f"LST-{uuid.uuid4().hex[:8].upper()}"
     
     # Agent 1: Fraud & Authenticity
-    fraud_result = run_fraud_agent(image_path)
+    fraud_result = run_fraud_agent(image_path, session_code=session_code)
     
     # Agent 2: Visual Inspector
     inspector_result = run_inspector_agent(image_path)
@@ -62,7 +63,15 @@ def run_full_pipeline(
         "seller_id": seller_id,
         "image_path": image_path,
         "fraud_analysis": fraud_result,
-        "inspection": inspector_result,
+        "inspection": {
+            **inspector_result,
+            "proof_of_possession": fraud_result.get("proof_of_possession", {
+                "expected_code": "",
+                "detected_text": "",
+                "verified": False,
+                "note": "No session code provided"
+            })
+        },
         "pricing_trust": pricing_result,
         "concierge_summary": concierge_result
     }
