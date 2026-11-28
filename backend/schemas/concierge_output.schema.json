@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ConciergeSummaryOutput",
+  "type": "object",
+  "required": ["buyer_explanation", "highlights"],
+  "properties": {
+    "buyer_explanation": {
+      "type": "string",
+      "minLength": 1,
+      "description": "2-3 sentence plain-English buyer explanation"
+    },
+    "highlights": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Exactly 3 bullet-point highlights"
+    }
+  },
+  "additionalProperties": false
+}

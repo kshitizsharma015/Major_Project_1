@@ -1,0 +1,51 @@
+[
+  {
+    "listing_id": "LST-00465775",
+    "created_at": "2026-11-28T12:41:09.986338Z",
+    "product_name": "iPhone 14 Pro Max 256GB",
+    "category": "Electronics",
+    "base_price": 1000.0,
+    "seller_id": "seller_1",
+    "image_path": "E:\\Major Project\\Major_Project_1\\backend\\uploads\\0b156484ff4a45cbbf310b9a3943b82b.jpg",
+    "fraud_analysis": {
+      "fraud_status": "Authentic",
+      "fraud_reason": "Gemini API key not configured",
+      "exif_present": false
+    },
+    "inspection": {
+      "defects_detected": [],
+      "severity": "None / Like New",
+      "affects_usability": false,
+      "usability_note": "Product appears in pristine condition with no visible defects."
+    },
+    "pricing_trust": {
+      "fair_price_range": {
+        "min_price": 810.0,
+        "recommended_price": 900.0,
+        "max_price": 990.0,
+        "severity": "None / Like New",
+        "depreciation_multiplier": 0.9,
+        "base_price": 1000.0
+      },
+      "seller_trust": {
+        "seller_id": "seller_1",
+        "name": "TechRenew Store",
+        "trust_score": 94,
+        "reliability_tier": "Excellent",
+        "past_listings": 120,
+        "accurate_disclosures": 116,
+        "accuracy_rate_pct": 96.7,
+        "disputes": 2,
+        "summary": "TechRenew Store has a excellent reliability tier (trust score: 94/100) with 96.7% disclosure accuracy across 120 listings."
+      }
+    },
+    "concierge_summary": {
+      "buyer_explanation": "This none / like new product is verified as authentic. The fair market value is around $900.00, offered by TechRenew Store. Product appears in pristine condition with no visible defects.",
+      "highlights": [
+        "Verified authentic with no duplicate matches found",
+        "Condition: None / Like New - Product appears in pristine condition with no visible defects.",
+        "Fair price range: $810.00 - $990.00 from TechRenew Store (Excellent tier)"
+      ]
+    }
+  }
+]
