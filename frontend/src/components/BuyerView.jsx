@@ -149,6 +149,12 @@ export default function BuyerView() {
   const summary = selectedListing.concierge_summary
   const defects = selectedListing.inspection?.defects_detected || []
   const imageUrl = selectedListing.image_path ? 'http://localhost:8000' + selectedListing.image_path : null
+  const proofOfPossession = selectedListing.inspection?.proof_of_possession || {
+    expected_code: '',
+    detected_text: '',
+    verified: false,
+    note: 'No session code provided'
+  }
 
   const severityConfig = getConfig(SEVERITY_CONFIG, severity, { color: 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200', icon: Info, label: severity })
   const fraudConfig = getConfig(FRAUD_CONFIG, fraudStatus, { color: 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200', icon: Info })
@@ -161,6 +167,11 @@ export default function BuyerView() {
   const badgeFraudClass = 'flex items-center gap-2 px-4 py-2 rounded-lg ' + fraudConfig.color
   const badgeSeverityClass = 'flex items-center gap-2 px-4 py-2 rounded-lg ' + severityConfig.color
   const tierCircleClass = 'inline-flex items-center justify-center w-20 h-20 rounded-full ' + tierConfig.color
+
+  const ownershipConfig = proofOfPossession.verified
+    ? { color: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200', label: 'Physical Ownership Verified' }
+    : { color: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200', label: 'Unverified Ownership' }
+  const badgeOwnershipClass = 'flex items-center gap-2 px-4 py-2 rounded-lg ' + ownershipConfig.color
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-8 px-4">
@@ -212,6 +223,10 @@ export default function BuyerView() {
                   </span>
                 </div>
               )}
+              <div className={badgeOwnershipClass}>
+                <Shield className="w-5 h-5" />
+                <span className="font-medium">Ownership: {proofOfPossession.verified ? 'Verified' : 'Unverified'}</span>
+              </div>
             </div>
 
             {summary && (
