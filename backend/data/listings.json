@@ -47,5 +47,201 @@
         "Fair price range: $810.00 - $990.00 from TechRenew Store (Excellent tier)"
       ]
     }
+  },
+  {
+    "listing_id": "LST-89DFE1BE",
+    "created_at": "2026-11-28T13:23:11.756703Z",
+    "product_name": "iPhone 14 Pro Max 256GB - Space Black",
+    "category": "Electronics",
+    "base_price": 1000.0,
+    "seller_id": "seller_1",
+    "image_path": "uploads/test_product_damaged.jpg",
+    "fraud_analysis": {
+      "fraud_status": "Flagged Duplicate",
+      "fraud_reason": "Perceptual hash matches existing upload (distance <= 5). phash: bc94c34b95b43c4b",
+      "exif_present": false
+    },
+    "inspection": {
+      "defects_detected": [],
+      "severity": "None / Like New",
+      "affects_usability": false,
+      "usability_note": "Product appears in pristine condition with no visible defects."
+    },
+    "pricing_trust": {
+      "fair_price_range": {
+        "min_price": 810.0,
+        "recommended_price": 900.0,
+        "max_price": 990.0,
+        "severity": "None / Like New",
+        "depreciation_multiplier": 0.9,
+        "base_price": 1000.0
+      },
+      "seller_trust": {
+        "seller_id": "seller_1",
+        "name": "TechRenew Store",
+        "trust_score": 94,
+        "reliability_tier": "Excellent",
+        "past_listings": 120,
+        "accurate_disclosures": 116,
+        "accuracy_rate_pct": 96.7,
+        "disputes": 2,
+        "summary": "TechRenew Store has a excellent reliability tier (trust score: 94/100) with 96.7% disclosure accuracy across 120 listings."
+      }
+    },
+    "concierge_summary": {
+      "buyer_explanation": "This none / like new product is verified as flagged duplicate. The fair market value is around $900.00, offered by TechRenew Store. Product appears in pristine condition with no visible defects.",
+      "highlights": [
+        "Verified flagged duplicate with no duplicate matches found",
+        "Condition: None / Like New - Product appears in pristine condition with no visible defects.",
+        "Fair price range: $810.00 - $990.00 from TechRenew Store (Excellent tier)"
+      ]
+    }
+  },
+  {
+    "listing_id": "LST-EC65349A",
+    "created_at": "2026-11-28T13:23:11.787767Z",
+    "product_name": "Sony WH-1000XM5 Wireless Headphones",
+    "category": "Electronics",
+    "base_price": 350.0,
+    "seller_id": "seller_2",
+    "image_path": "uploads/test_product.jpg",
+    "fraud_analysis": {
+      "fraud_status": "Flagged Duplicate",
+      "fraud_reason": "Perceptual hash matches existing upload (distance <= 5). phash: 9bd16cccb133c44e",
+      "exif_present": false
+    },
+    "inspection": {
+      "defects_detected": [],
+      "severity": "None / Like New",
+      "affects_usability": false,
+      "usability_note": "Product appears in pristine condition with no visible defects."
+    },
+    "pricing_trust": {
+      "fair_price_range": {
+        "min_price": 283.5,
+        "recommended_price": 315.0,
+        "max_price": 346.5,
+        "severity": "None / Like New",
+        "depreciation_multiplier": 0.9,
+        "base_price": 350.0
+      },
+      "seller_trust": {
+        "seller_id": "seller_2",
+        "name": "GadgetHub Resale",
+        "trust_score": 72,
+        "reliability_tier": "Good",
+        "past_listings": 45,
+        "accurate_disclosures": 35,
+        "accuracy_rate_pct": 77.8,
+        "disputes": 6,
+        "summary": "GadgetHub Resale has a good reliability tier (trust score: 72/100) with 77.8% disclosure accuracy across 45 listings."
+      }
+    },
+    "concierge_summary": {
+      "buyer_explanation": "This none / like new product is verified as flagged duplicate. The fair market value is around $315.00, offered by GadgetHub Resale. Product appears in pristine condition with no visible defects.",
+      "highlights": [
+        "Verified flagged duplicate with no duplicate matches found",
+        "Condition: None / Like New - Product appears in pristine condition with no visible defects.",
+        "Fair price range: $283.50 - $346.50 from GadgetHub Resale (Good tier)"
+      ]
+    }
+  },
+  {
+    "listing_id": "LST-367BB471",
+    "created_at": "2026-11-28T14:23:25.418907Z",
+    "product_name": "iPhone 14 Pro Max 256GB - Space Black",
+    "category": "Electronics",
+    "base_price": 1000.0,
+    "seller_id": "seller_1",
+    "image_path": "uploads/test_product_damaged.jpg",
+    "fraud_analysis": {
+      "fraud_status": "Flagged Duplicate",
+      "fraud_reason": "Perceptual hash matches existing upload (distance <= 5). phash: bc94c34b95b43c4b",
+      "exif_present": false
+    },
+    "inspection": {
+      "defects_detected": [],
+      "severity": "None / Like New",
+      "affects_usability": false,
+      "usability_note": "Product appears in pristine condition with no visible defects."
+    },
+    "pricing_trust": {
+      "fair_price_range": {
+        "min_price": 810.0,
+        "recommended_price": 900.0,
+        "max_price": 990.0,
+        "severity": "None / Like New",
+        "depreciation_multiplier": 0.9,
+        "base_price": 1000.0
+      },
+      "seller_trust": {
+        "seller_id": "seller_1",
+        "name": "TechRenew Store",
+        "trust_score": 94,
+        "reliability_tier": "Excellent",
+        "past_listings": 120,
+        "accurate_disclosures": 116,
+        "accuracy_rate_pct": 96.7,
+        "disputes": 2,
+        "summary": "TechRenew Store has a excellent reliability tier (trust score: 94/100) with 96.7% disclosure accuracy across 120 listings."
+      }
+    },
+    "concierge_summary": {
+      "buyer_explanation": "This none / like new product is verified as flagged duplicate. The fair market value is around $900.00, offered by TechRenew Store. Product appears in pristine condition with no visible defects.",
+      "highlights": [
+        "Verified flagged duplicate with no duplicate matches found",
+        "Condition: None / Like New - Product appears in pristine condition with no visible defects.",
+        "Fair price range: $810.00 - $990.00 from TechRenew Store (Excellent tier)"
+      ]
+    }
+  },
+  {
+    "listing_id": "LST-9080E887",
+    "created_at": "2026-11-28T14:23:25.421903Z",
+    "product_name": "Sony WH-1000XM5 Wireless Headphones",
+    "category": "Electronics",
+    "base_price": 350.0,
+    "seller_id": "seller_2",
+    "image_path": "uploads/test_product.jpg",
+    "fraud_analysis": {
+      "fraud_status": "Flagged Duplicate",
+      "fraud_reason": "Perceptual hash matches existing upload (distance <= 5). phash: 9bd16cccb133c44e",
+      "exif_present": false
+    },
+    "inspection": {
+      "defects_detected": [],
+      "severity": "None / Like New",
+      "affects_usability": false,
+      "usability_note": "Product appears in pristine condition with no visible defects."
+    },
+    "pricing_trust": {
+      "fair_price_range": {
+        "min_price": 283.5,
+        "recommended_price": 315.0,
+        "max_price": 346.5,
+        "severity": "None / Like New",
+        "depreciation_multiplier": 0.9,
+        "base_price": 350.0
+      },
+      "seller_trust": {
+        "seller_id": "seller_2",
+        "name": "GadgetHub Resale",
+        "trust_score": 72,
+        "reliability_tier": "Good",
+        "past_listings": 45,
+        "accurate_disclosures": 35,
+        "accuracy_rate_pct": 77.8,
+        "disputes": 6,
+        "summary": "GadgetHub Resale has a good reliability tier (trust score: 72/100) with 77.8% disclosure accuracy across 45 listings."
+      }
+    },
+    "concierge_summary": {
+      "buyer_explanation": "This none / like new product is verified as flagged duplicate. The fair market value is around $315.00, offered by GadgetHub Resale. Product appears in pristine condition with no visible defects.",
+      "highlights": [
+        "Verified flagged duplicate with no duplicate matches found",
+        "Condition: None / Like New - Product appears in pristine condition with no visible defects.",
+        "Fair price range: $283.50 - $346.50 from GadgetHub Resale (Good tier)"
+      ]
+    }
   }
 ]
