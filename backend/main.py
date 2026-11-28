@@ -1,7 +1,17 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, File, UploadFile, Form, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 import os
+import shutil
+import uuid
+
+# Import agents and pipeline
+import sys
+sys.path.insert(0, os.path.dirname(__file__))
+from agents.pipeline import run_full_pipeline, get_all_listings, get_listing_by_id
+from agents.concierge_agent import chat_with_concierge
+from tools.pricing_trust_tools import get_seller_trust
+
 
 app = FastAPI(title="TrustLens AI")
 
@@ -21,6 +31,108 @@ app.mount("/uploads", StaticFiles(directory=uploads_dir), name="uploads")
 @app.get("/health")
 async def health():
     return {"status": "ok"}
+
+
+@app.post("/api/analyze")
+async def analyze_listing(
+    image: UploadFile = File(...),
+    product_name: str = Form(...),
+    category: str = Form(...),
+    base_price: float = Form(...),
+    seller_id: str = Form(...)
+):
+    """
+    Analyze a product listing: upload image, run all 4 agents, save result.
+    """
+    # Validate seller_id
+    try:
+        get_seller_trust(seller_id)
+    except ValueError:
+        raise HTTPException(status_code=400, detail=f"Invalid seller_id: {seller_id}")
+    
+    # Save uploaded image
+    ext = os.path.splitext(image.filename)[1] or ".jpg"
+    filename = f"{uuid.uuid4().hex}{ext}"
+    image_path = os.path.join(uploads_dir, filename)
+    
+    with open(image_path, "wb") as f:
+        shutil.copyfileobj(image.file, f)
+    
+    # Run full pipeline
+    try:
+        listing = run_full_pipeline(
+            image_path=image_path,
+            product_name=product_name,
+            category=category,
+            base_price=base_price,
+            seller_id=seller_id
+        )
+        return {"success": True, "listing": listing}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/api/listings")
+async def list_listings():
+    """Get all analyzed listings."""
+    listings = get_all_listings()
+    # Return summary for listing cards
+    return {
+        "listings": [
+            {
+                "listing_id": l["listing_id"],
+                "product_name": l["product_name"],
+                "category": l["category"],
+                "severity": l["inspection"]["severity"],
+                "fraud_status": l["fraud_analysis"]["fraud_status"],
+                "recommended_price": l["pricing_trust"]["fair_price_range"]["recommended_price"],
+                "seller_name": l["pricing_trust"]["seller_trust"]["name"],
+                "created_at": l["created_at"]
+            }
+            for l in listings
+        ]
+    }
+
+
+@app.get("/api/listings/{listing_id}")
+async def get_listing(listing_id: str):
+    """Get full details of a specific listing."""
+    listing = get_listing_by_id(listing_id)
+    if not listing:
+        raise HTTPException(status_code=404, detail="Listing not found")
+    return listing
+
+
+@app.get("/api/sellers")
+async def list_sellers():
+    """Get all sellers with trust info."""
+    from tools.pricing_trust_tools import _load_sellers
+    sellers_data = _load_sellers()
+    return sellers_data
+
+
+@app.post("/api/chat")
+async def chat_concierge(
+    listing_id: str = Form(...),
+    question: str = Form(...),
+    history: str = Form("[]")  # JSON string of history array
+):
+    """
+    Chat with the concierge about a specific listing.
+    """
+    listing = get_listing_by_id(listing_id)
+    if not listing:
+        raise HTTPException(status_code=404, detail="Listing not found")
+    
+    import json
+    try:
+        history_list = json.loads(history)
+    except json.JSONDecodeError:
+        history_list = []
+    
+    answer = chat_with_concierge(listing, question, history_list)
+    
+    return {"answer": answer}
 
 
 if __name__ == "__main__":
