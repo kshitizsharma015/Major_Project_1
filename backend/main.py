@@ -10,6 +10,7 @@ import sys
 sys.path.insert(0, os.path.dirname(__file__))
 from agents.pipeline import run_full_pipeline, get_all_listings, get_listing_by_id
 from agents.concierge_agent import chat_with_concierge
+from agents.dispute_agent import run_dispute_agent
 from tools.pricing_trust_tools import get_seller_trust
 
 
@@ -133,6 +134,39 @@ async def chat_concierge(
     answer = chat_with_concierge(listing, question, history_list)
     
     return {"answer": answer}
+
+
+@app.post("/api/dispute")
+async def file_dispute(
+    listing_id: str = Form(...),
+    received_image: UploadFile = File(...),
+    buyer_claim: str = Form(...)
+):
+    """
+    File a dispute: compare original vs received image via Gemini Vision.
+    """
+    listing = get_listing_by_id(listing_id)
+    if not listing:
+        raise HTTPException(status_code=404, detail="Listing not found")
+    
+    # Get original image path from listing
+    original_path = listing.get("image_path")
+    if not original_path or not os.path.exists(original_path):
+        raise HTTPException(status_code=400, detail="Original listing image not found")
+    
+    # Save received image
+    recv_ext = os.path.splitext(received_image.filename)[1] or ".jpg"
+    recv_filename = f"dispute_recv_{uuid.uuid4().hex}{recv_ext}"
+    recv_path = os.path.join(uploads_dir, recv_filename)
+    with open(recv_path, "wb") as f:
+        shutil.copyfileobj(received_image.file, f)
+    
+    # Run dispute agent
+    try:
+        result = run_dispute_agent(original_path, recv_path, buyer_claim)
+        return {"success": True, "dispute": result, "listing_id": listing_id}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 if __name__ == "__main__":
