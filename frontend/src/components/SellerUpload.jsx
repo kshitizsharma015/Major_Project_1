@@ -20,6 +20,8 @@ export default function SellerUpload({ onAnalysisComplete }) {
   const [image, setImage] = useState(null)
   const [preview, setPreview] = useState(null)
   const [sellers, setSellers] = useState([])
+  const [sessionCode, setSessionCode] = useState(null)
+  const [sessionCodeError, setSessionCodeError] = useState(null)
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [currentStep, setCurrentStep] = useState(0)
   const [error, setError] = useState(null)
@@ -35,6 +37,20 @@ export default function SellerUpload({ onAnalysisComplete }) {
         { seller_id: 'seller_3', name: 'QuickFlip Deals', trust_score: 41 }
       ]))
   }, [])
+
+  useEffect(() => {
+    fetch('http://localhost:8000/api/session-code')
+      .then(r => r.json())
+      .then(data => setSessionCode(data.session_code))
+      .catch(err => setSessionCodeError(err.message))
+  }, [])
+
+  const regenerateSessionCode = () => {
+    fetch('http://localhost:8000/api/session-code')
+      .then(r => r.json())
+      .then(data => setSessionCode(data.session_code))
+      .catch(err => setSessionCodeError(err.message))
+  }
 
   useEffect(() => {
     if (!isAnalyzing) return
@@ -104,6 +120,7 @@ export default function SellerUpload({ onAnalysisComplete }) {
     fd.append('category', formData.category)
     fd.append('base_price', formData.base_price)
     fd.append('seller_id', formData.seller_id)
+    if (sessionCode) fd.append('session_code', sessionCode)
 
     try {
       const resp = await fetch('http://localhost:8000/api/analyze', {
@@ -187,7 +204,38 @@ export default function SellerUpload({ onAnalysisComplete }) {
         )}
 
         {!isAnalyzing && (
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <>
+            {/* Session Code Callout */}
+            <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-6 mb-6">
+              <div className="flex items-start gap-3">
+                <div className="bg-amber-100 dark:bg-amber-900 text-amber-800 dark:text-amber-200 rounded-lg p-2 flex-shrink-0">
+                  <AlertTriangle className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-amber-900 dark:text-amber-200 mb-1">Physical Ownership Verification</h3>
+                  <p className="text-amber-700 dark:text-amber-300 text-sm mb-2">
+                    Write this code on a sticky note next to your item to prove physical ownership:
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono font-bold text-2xl bg-white dark:bg-gray-800 px-3 py-1 rounded border border-amber-400">
+                      {sessionCode}
+                    </span>
+                    <button
+                      onClick={regenerateSessionCode}
+                      disabled={isAnalyzing}
+                      className="ml-2 px-3 py-1 text-xs bg-amber-600 text-white rounded hover:bg-amber-700 disabled:opacity-50"
+                    >
+                      Regenerate
+                    </button>
+                  </div>
+                  {sessionCodeError && (
+                    <p className="text-xs text-amber-500 dark:text-amber-400 mt-1">{sessionCodeError}</p>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-6">
             <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
               <h3 className="font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
                 <Upload className="w-5 h-5 text-primary-600" />
@@ -317,6 +365,7 @@ export default function SellerUpload({ onAnalysisComplete }) {
               {isAnalyzing ? 'Analyzing...' : 'Submit for AI Verification'}
             </button>
           </form>
+          </>
         )}
       </div>
     </div>
