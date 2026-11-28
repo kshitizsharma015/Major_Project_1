@@ -1,0 +1,8 @@
+{
+  "depreciation_multipliers": {
+    "None / Like New": 0.90,
+    "Minor Cosmetic": 0.78,
+    "Moderate Damage": 0.60,
+    "Functional Risk": 0.35
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "sellers": {
+    "seller_1": {
+      "name": "TechRenew Store",
+      "trust_score": 94,
+      "past_listings": 120,
+      "accurate_disclosures": 116,
+      "disputes": 2
+    },
+    "seller_2": {
+      "name": "GadgetHub Resale",
+      "trust_score": 72,
+      "past_listings": 45,
+      "accurate_disclosures": 35,
+      "disputes": 6
+    },
+    "seller_3": {
+      "name": "QuickFlip Deals",
+      "trust_score": 41,
+      "past_listings": 18,
+      "accurate_disclosures": 9,
+      "disputes": 7
+    }
+  }
+}
