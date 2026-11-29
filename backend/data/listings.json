@@ -243,5 +243,354 @@
         "Fair price range: $283.50 - $346.50 from GadgetHub Resale (Good tier)"
       ]
     }
+  },
+  {
+    "listing_id": "LST-897B11B9",
+    "created_at": "2026-11-28T15:52:26.291246Z",
+    "product_name": "ss",
+    "category": "Electronics",
+    "base_price": 2000.0,
+    "seller_id": "seller_1",
+    "image_path": "E:\\Major Project\\Major_Project_1\\backend\\uploads\\b011c5fe91654084a852b96d4365aa09.jpg",
+    "fraud_analysis": {
+      "fraud_status": "Authentic",
+      "fraud_reason": "Gemini API key not configured",
+      "exif_present": false
+    },
+    "inspection": {
+      "defects_detected": [],
+      "severity": "None / Like New",
+      "affects_usability": false,
+      "usability_note": "Product appears in pristine condition with no visible defects."
+    },
+    "pricing_trust": {
+      "fair_price_range": {
+        "min_price": 1620.0,
+        "recommended_price": 1800.0,
+        "max_price": 1980.0,
+        "severity": "None / Like New",
+        "depreciation_multiplier": 0.9,
+        "base_price": 2000.0
+      },
+      "seller_trust": {
+        "seller_id": "seller_1",
+        "name": "TechRenew Store",
+        "trust_score": 94,
+        "reliability_tier": "Excellent",
+        "past_listings": 120,
+        "accurate_disclosures": 116,
+        "accuracy_rate_pct": 96.7,
+        "disputes": 2,
+        "summary": "TechRenew Store has a excellent reliability tier (trust score: 94/100) with 96.7% disclosure accuracy across 120 listings."
+      }
+    },
+    "concierge_summary": {
+      "buyer_explanation": "This none / like new product is verified as authentic. The fair market value is around $1800.00, offered by TechRenew Store. Product appears in pristine condition with no visible defects.",
+      "highlights": [
+        "Verified authentic with no duplicate matches found",
+        "Condition: None / Like New - Product appears in pristine condition with no visible defects.",
+        "Fair price range: $1620.00 - $1980.00 from TechRenew Store (Excellent tier)"
+      ]
+    }
+  },
+  {
+    "listing_id": "LST-EEFA4893",
+    "created_at": "2026-11-28T16:16:22.130468Z",
+    "product_name": "Test Product",
+    "category": "Electronics",
+    "base_price": 500.0,
+    "seller_id": "seller_1",
+    "image_path": "E:\\Major Project\\Major_Project_1\\backend\\uploads\\446c0dd2a9d3419a9f9aa8b9f84092bc.jpg",
+    "fraud_analysis": {
+      "fraud_status": "Flagged Duplicate",
+      "fraud_reason": "Perceptual hash matches existing upload (distance <= 5). phash: 9bd16cccb133c44e",
+      "exif_present": false,
+      "proof_of_possession": {
+        "expected_code": "TXWV",
+        "detected_text": "",
+        "verified": false,
+        "note": "Skipped - image flagged as duplicate"
+      }
+    },
+    "inspection": {
+      "defects_detected": [],
+      "severity": "None / Like New",
+      "affects_usability": false,
+      "usability_note": "Product appears in pristine condition with no visible defects.",
+      "proof_of_possession": {
+        "expected_code": "TXWV",
+        "detected_text": "",
+        "verified": false,
+        "note": "Skipped - image flagged as duplicate"
+      }
+    },
+    "pricing_trust": {
+      "fair_price_range": {
+        "min_price": 405.0,
+        "recommended_price": 450.0,
+        "max_price": 495.0,
+        "severity": "None / Like New",
+        "depreciation_multiplier": 0.9,
+        "base_price": 500.0
+      },
+      "seller_trust": {
+        "seller_id": "seller_1",
+        "name": "TechRenew Store",
+        "trust_score": 94,
+        "reliability_tier": "Excellent",
+        "past_listings": 120,
+        "accurate_disclosures": 116,
+        "accuracy_rate_pct": 96.7,
+        "disputes": 2,
+        "summary": "TechRenew Store has a excellent reliability tier (trust score: 94/100) with 96.7% disclosure accuracy across 120 listings."
+      }
+    },
+    "concierge_summary": {
+      "buyer_explanation": "This none / like new product is verified as flagged duplicate. The fair market value is around $450.00, offered by TechRenew Store. Product appears in pristine condition with no visible defects.",
+      "highlights": [
+        "Verified flagged duplicate with no duplicate matches found",
+        "Condition: None / Like New - Product appears in pristine condition with no visible defects.",
+        "Fair price range: $405.00 - $495.00 from TechRenew Store (Excellent tier)"
+      ]
+    }
+  },
+  {
+    "listing_id": "LST-58180BC7",
+    "created_at": "2026-11-29T07:48:03.014357Z",
+    "product_name": "Test Multi-Angle Product",
+    "category": "Electronics",
+    "base_price": 500.0,
+    "seller_id": "seller_1",
+    "image_paths": {
+      "front": "E:\\Major Project\\Major_Project_1\\backend\\uploads\\26c214f070dd4e36b2b6a85e5f86fd08_front.jpg",
+      "back": "E:\\Major Project\\Major_Project_1\\backend\\uploads\\5db98fe8627042b0af870e03d257d9d5_back.jpg"
+    },
+    "image_path": "E:\\Major Project\\Major_Project_1\\backend\\uploads\\26c214f070dd4e36b2b6a85e5f86fd08_front.jpg",
+    "image_urls": {
+      "front": "E:\\Major Project\\Major_Project_1\\backend\\uploads\\26c214f070dd4e36b2b6a85e5f86fd08_front.jpg",
+      "back": "E:\\Major Project\\Major_Project_1\\backend\\uploads\\5db98fe8627042b0af870e03d257d9d5_back.jpg"
+    },
+    "fraud_analysis": {
+      "fraud_status": "Flagged Duplicate",
+      "fraud_reason": "Perceptual hash matches existing upload (distance <= 5). phash: 9bd16cccb133c44e",
+      "exif_present": false,
+      "proof_of_possession": {
+        "expected_code": "S00L",
+        "detected_text": "",
+        "verified": false,
+        "note": "Skipped - image flagged as duplicate"
+      }
+    },
+    "inspection": {
+      "defects_detected": [],
+      "severity": "None / Like New",
+      "affects_usability": false,
+      "usability_note": "Product appears in pristine condition with no visible defects.",
+      "proof_of_possession": {
+        "expected_code": "S00L",
+        "detected_text": "",
+        "verified": false,
+        "note": "Skipped - image flagged as duplicate"
+      }
+    },
+    "consistency": {
+      "angles_detected": [
+        "front",
+        "back"
+      ],
+      "missing_angles": [
+        "sides_ports"
+      ],
+      "consistency_verified": true,
+      "consistency_note": "Gemini API key not configured - consistency check skipped"
+    },
+    "pricing_trust": {
+      "fair_price_range": {
+        "min_price": 405.0,
+        "recommended_price": 450.0,
+        "max_price": 495.0,
+        "severity": "None / Like New",
+        "depreciation_multiplier": 0.9,
+        "base_price": 500.0
+      },
+      "seller_trust": {
+        "seller_id": "seller_1",
+        "name": "TechRenew Store",
+        "trust_score": 94,
+        "reliability_tier": "Excellent",
+        "past_listings": 120,
+        "accurate_disclosures": 116,
+        "accuracy_rate_pct": 96.7,
+        "disputes": 2,
+        "summary": "TechRenew Store has a excellent reliability tier (trust score: 94/100) with 96.7% disclosure accuracy across 120 listings."
+      }
+    },
+    "concierge_summary": {
+      "buyer_explanation": "This none / like new product is verified as flagged duplicate. The fair market value is around $450.00, offered by TechRenew Store. Product appears in pristine condition with no visible defects.",
+      "highlights": [
+        "Verified flagged duplicate with no duplicate matches found",
+        "Condition: None / Like New - Product appears in pristine condition with no visible defects.",
+        "Fair price range: $405.00 - $495.00 from TechRenew Store (Excellent tier)"
+      ]
+    }
+  },
+  {
+    "listing_id": "LST-2A526E41",
+    "created_at": "2026-11-29T07:51:34.221702Z",
+    "product_name": "Multi-Angle Test Product",
+    "category": "Electronics",
+    "base_price": 750.0,
+    "seller_id": "seller_1",
+    "image_paths": {
+      "front": "E:\\Major Project\\Major_Project_1\\backend\\uploads\\07123dd323d344cc9b2bb9bd13d7dfa4_front.jpg",
+      "back": "E:\\Major Project\\Major_Project_1\\backend\\uploads\\a1dbae4c1a464f7099d87d66639c51d7_back.jpg",
+      "sides_ports": "E:\\Major Project\\Major_Project_1\\backend\\uploads\\be69bdb4131c4b10b25149129b445e75_sides_ports.jpg"
+    },
+    "image_path": "E:\\Major Project\\Major_Project_1\\backend\\uploads\\07123dd323d344cc9b2bb9bd13d7dfa4_front.jpg",
+    "image_urls": {
+      "front": "E:\\Major Project\\Major_Project_1\\backend\\uploads\\07123dd323d344cc9b2bb9bd13d7dfa4_front.jpg",
+      "back": "E:\\Major Project\\Major_Project_1\\backend\\uploads\\a1dbae4c1a464f7099d87d66639c51d7_back.jpg",
+      "sides_ports": "E:\\Major Project\\Major_Project_1\\backend\\uploads\\be69bdb4131c4b10b25149129b445e75_sides_ports.jpg"
+    },
+    "fraud_analysis": {
+      "fraud_status": "Flagged Duplicate",
+      "fraud_reason": "Perceptual hash matches existing upload (distance <= 5). phash: 9bd16cccb133c44e",
+      "exif_present": false,
+      "proof_of_possession": {
+        "expected_code": "NKZ6",
+        "detected_text": "",
+        "verified": false,
+        "note": "Skipped - image flagged as duplicate"
+      }
+    },
+    "inspection": {
+      "defects_detected": [],
+      "severity": "None / Like New",
+      "affects_usability": false,
+      "usability_note": "Product appears in pristine condition with no visible defects.",
+      "proof_of_possession": {
+        "expected_code": "NKZ6",
+        "detected_text": "",
+        "verified": false,
+        "note": "Skipped - image flagged as duplicate"
+      }
+    },
+    "consistency": {
+      "angles_detected": [
+        "front",
+        "back",
+        "sides_ports"
+      ],
+      "missing_angles": [],
+      "consistency_verified": true,
+      "consistency_note": "Gemini API key not configured - consistency check skipped"
+    },
+    "pricing_trust": {
+      "fair_price_range": {
+        "min_price": 607.5,
+        "recommended_price": 675.0,
+        "max_price": 742.5,
+        "severity": "None / Like New",
+        "depreciation_multiplier": 0.9,
+        "base_price": 750.0
+      },
+      "seller_trust": {
+        "seller_id": "seller_1",
+        "name": "TechRenew Store",
+        "trust_score": 94,
+        "reliability_tier": "Excellent",
+        "past_listings": 120,
+        "accurate_disclosures": 116,
+        "accuracy_rate_pct": 96.7,
+        "disputes": 2,
+        "summary": "TechRenew Store has a excellent reliability tier (trust score: 94/100) with 96.7% disclosure accuracy across 120 listings."
+      }
+    },
+    "concierge_summary": {
+      "buyer_explanation": "This none / like new product is verified as flagged duplicate. The fair market value is around $675.00, offered by TechRenew Store. Product appears in pristine condition with no visible defects.",
+      "highlights": [
+        "Verified flagged duplicate with no duplicate matches found",
+        "Condition: None / Like New - Product appears in pristine condition with no visible defects.",
+        "Fair price range: $607.50 - $742.50 from TechRenew Store (Excellent tier)"
+      ]
+    }
+  },
+  {
+    "listing_id": "LST-7C4D2C40",
+    "created_at": "2026-11-29T07:51:50.265829Z",
+    "product_name": "Single Image Test",
+    "category": "Electronics",
+    "base_price": 300.0,
+    "seller_id": "seller_2",
+    "image_paths": {
+      "front": "E:\\Major Project\\Major_Project_1\\backend\\uploads\\b55b61b446874b55900c82c6ccf4ab99_front.jpg"
+    },
+    "image_path": "E:\\Major Project\\Major_Project_1\\backend\\uploads\\b55b61b446874b55900c82c6ccf4ab99_front.jpg",
+    "image_urls": {
+      "front": "E:\\Major Project\\Major_Project_1\\backend\\uploads\\b55b61b446874b55900c82c6ccf4ab99_front.jpg"
+    },
+    "fraud_analysis": {
+      "fraud_status": "Flagged Duplicate",
+      "fraud_reason": "Perceptual hash matches existing upload (distance <= 5). phash: 9bd16cccb133c44e",
+      "exif_present": false,
+      "proof_of_possession": {
+        "expected_code": "",
+        "detected_text": "",
+        "verified": false,
+        "note": "Skipped - image flagged as duplicate"
+      }
+    },
+    "inspection": {
+      "defects_detected": [],
+      "severity": "None / Like New",
+      "affects_usability": false,
+      "usability_note": "Product appears in pristine condition with no visible defects.",
+      "proof_of_possession": {
+        "expected_code": "",
+        "detected_text": "",
+        "verified": false,
+        "note": "Skipped - image flagged as duplicate"
+      }
+    },
+    "consistency": {
+      "angles_detected": [
+        "front"
+      ],
+      "missing_angles": [
+        "back",
+        "sides_ports"
+      ],
+      "consistency_verified": true,
+      "consistency_note": "Gemini API key not configured - consistency check skipped"
+    },
+    "pricing_trust": {
+      "fair_price_range": {
+        "min_price": 243.0,
+        "recommended_price": 270.0,
+        "max_price": 297.0,
+        "severity": "None / Like New",
+        "depreciation_multiplier": 0.9,
+        "base_price": 300.0
+      },
+      "seller_trust": {
+        "seller_id": "seller_2",
+        "name": "GadgetHub Resale",
+        "trust_score": 72,
+        "reliability_tier": "Good",
+        "past_listings": 45,
+        "accurate_disclosures": 35,
+        "accuracy_rate_pct": 77.8,
+        "disputes": 6,
+        "summary": "GadgetHub Resale has a good reliability tier (trust score: 72/100) with 77.8% disclosure accuracy across 45 listings."
+      }
+    },
+    "concierge_summary": {
+      "buyer_explanation": "This none / like new product is verified as flagged duplicate. The fair market value is around $270.00, offered by GadgetHub Resale. Product appears in pristine condition with no visible defects.",
+      "highlights": [
+        "Verified flagged duplicate with no duplicate matches found",
+        "Condition: None / Like New - Product appears in pristine condition with no visible defects.",
+        "Fair price range: $243.00 - $297.00 from GadgetHub Resale (Good tier)"
+      ]
+    }
   }
 ]
