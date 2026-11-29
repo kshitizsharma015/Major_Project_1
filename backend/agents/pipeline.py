@@ -1,6 +1,7 @@
 import os
 import json
 import uuid
+import hashlib
 from datetime import datetime
 from typing import Dict, Any
 
@@ -71,9 +72,18 @@ def run_full_pipeline(
     concierge_result = generate_summary(fraud_result, inspector_result, pricing_result)
     
     # Build complete listing
+    verified_at = datetime.utcnow().isoformat() + "Z"
+    
+    # Generate verification_hash from listing_id + timestamp + image hash
+    image_hash_input = primary_image or ""
+    hash_input = f"{listing_id}{verified_at}{image_hash_input}"
+    verification_hash = hashlib.sha256(hash_input.encode()).hexdigest()
+    
     listing = {
         "listing_id": listing_id,
-        "created_at": datetime.utcnow().isoformat() + "Z",
+        "created_at": verified_at,
+        "verified_at": verified_at,
+        "verification_hash": verification_hash,
         "product_name": product_name,
         "category": category,
         "base_price": base_price,
