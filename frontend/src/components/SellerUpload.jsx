@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Upload, Package, DollarSign, Users, ArrowRight, CheckCircle, Loader2, Truck, Shield, AlertTriangle, Eye, MessageSquare } from 'lucide-react'
+import { Upload, Package, DollarSign, Users, ArrowRight, CheckCircle, Loader2, Truck, Shield, AlertTriangle, Eye, MessageSquare, Image as ImageIcon } from 'lucide-react'
 
 
 const PIPELINE_STEPS = [
@@ -9,6 +9,12 @@ const PIPELINE_STEPS = [
   { id: 'concierge', label: 'Summary', icon: MessageSquare, desc: 'Generating buyer-friendly report' }
 ]
 
+const ANGLE_CONFIG = {
+  front: { label: 'Front View', icon: Eye, desc: 'Main product view from the front' },
+  back: { label: 'Back View', icon: ImageIcon, desc: 'Product view from the back' },
+  sides_ports: { label: 'Sides / Ports', icon: Truck, desc: 'Side angles and port details' }
+}
+
 
 export default function SellerUpload({ onAnalysisComplete }) {
   const [formData, setFormData] = useState({
@@ -17,15 +23,27 @@ export default function SellerUpload({ onAnalysisComplete }) {
     base_price: '',
     seller_id: 'seller_1'
   })
-  const [image, setImage] = useState(null)
-  const [preview, setPreview] = useState(null)
+  const [images, setImages] = useState({
+    front: null,
+    back: null,
+    sides_ports: null
+  })
+  const [previews, setPreviews] = useState({
+    front: null,
+    back: null,
+    sides_ports: null
+  })
+  const [dragActive, setDragActive] = useState({
+    front: false,
+    back: false,
+    sides_ports: false
+  })
   const [sellers, setSellers] = useState([])
   const [sessionCode, setSessionCode] = useState(null)
   const [sessionCodeError, setSessionCodeError] = useState(null)
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [currentStep, setCurrentStep] = useState(0)
   const [error, setError] = useState(null)
-  const [dragActive, setDragActive] = useState(false)
 
   useEffect(() => {
     fetch('http://localhost:8000/api/sellers')
@@ -66,40 +84,49 @@ export default function SellerUpload({ onAnalysisComplete }) {
     return () => clearInterval(interval)
   }, [isAnalyzing])
 
-  const handleDrag = (e) => {
+  const handleDrag = (angle, e) => {
     e.preventDefault()
     e.stopPropagation()
-    if (e.type === 'dragenter' || e.type === 'dragover') setDragActive(true)
-    else setDragActive(false)
+    if (e.type === 'dragenter' || e.type === 'dragover') setDragActive(prev => ({ ...prev, [angle]: true }))
+    else setDragActive(prev => ({ ...prev, [angle]: false }))
   }
 
-  const handleDrop = (e) => {
+  const handleDrop = (angle, e) => {
     e.preventDefault()
     e.stopPropagation()
-    setDragActive(false)
+    setDragActive(prev => ({ ...prev, [angle]: false }))
     if (e.dataTransfer.files[0]) {
       const file = e.dataTransfer.files[0]
       if (file.type.startsWith('image/')) {
-        setImage(file)
-        setPreview(URL.createObjectURL(file))
+        setImages(prev => ({ ...prev, [angle]: file }))
+        setPreviews(prev => ({ ...prev, [angle]: URL.createObjectURL(file) }))
       }
     }
   }
 
-  const handleFileChange = (e) => {
+  const handleFileChange = (angle, e) => {
     const file = e.target.files[0]
     if (file && file.type.startsWith('image/')) {
-      setImage(file)
-      setPreview(URL.createObjectURL(file))
+      setImages(prev => ({ ...prev, [angle]: file }))
+      setPreviews(prev => ({ ...prev, [angle]: URL.createObjectURL(file) }))
     }
+  }
+
+  const removeImage = (angle) => {
+    setImages(prev => ({ ...prev, [angle]: null }))
+    setPreviews(prev => ({ ...prev, [angle]: null }))
+  }
+
+  const hasAnyImage = () => {
+    return images.front || images.back || images.sides_ports
   }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError(null)
 
-    if (!image) {
-      setError('Please upload a product image')
+    if (!hasAnyImage()) {
+      setError('Please upload at least one product image')
       return
     }
     if (!formData.product_name.trim()) {
@@ -115,7 +142,9 @@ export default function SellerUpload({ onAnalysisComplete }) {
     setCurrentStep(0)
 
     const fd = new FormData()
-    fd.append('image', image)
+    if (images.front) fd.append('front_image', images.front)
+    if (images.back) fd.append('back_image', images.back)
+    if (images.sides_ports) fd.append('sides_image', images.sides_ports)
     fd.append('product_name', formData.product_name)
     fd.append('category', formData.category)
     fd.append('base_price', formData.base_price)
@@ -147,6 +176,63 @@ export default function SellerUpload({ onAnalysisComplete }) {
     setFormData(prev => ({ ...prev, [name]: value }))
   }
 
+  const renderDropzone = (angle) => {
+    const config = ANGLE_CONFIG[angle]
+    const isActive = dragActive[angle]
+    const preview = previews[angle]
+    const imageFile = images[angle]
+    
+    const dropzoneStyle = 'border-2 border-dashed rounded-lg p-6 text-center transition-colors cursor-pointer ' + (isActive ? 'border-primary-400 bg-primary-50 dark:bg-primary-900/20' : 'border-gray-300 dark:border-gray-600 hover:border-primary-400')
+
+    return (
+      <div key={angle} className="space-y-3">
+        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">{config.label}</label>
+        <p className="text-xs text-gray-500 dark:text-gray-400">{config.desc}</p>
+        <div
+          className={dropzoneStyle}
+          onDragEnter={(e) => handleDrag(angle, e)}
+          onDragLeave={(e) => handleDrag(angle, e)}
+          onDragOver={(e) => handleDrag(angle, e)}
+          onDrop={(e) => handleDrop(angle, e)}
+        >
+          <input
+            type="file"
+            accept="image/*"
+            onChange={(e) => handleFileChange(angle, e)}
+            className="hidden"
+            id={`image-upload-${angle}`}
+            disabled={isAnalyzing}
+          />
+          {preview ? (
+            <div className="relative max-w-xs mx-auto">
+              <img src={preview} alt={config.label} className="rounded-lg shadow-lg max-h-48 object-cover" />
+              <button
+                type="button"
+                onClick={() => removeImage(angle)}
+                className="absolute top-2 right-2 p-1 bg-red-500 text-white rounded-full hover:bg-red-600"
+                aria-label={`Remove ${config.label}`}
+              >
+                <AlertTriangle className="w-4 h-4" />
+              </button>
+            </div>
+          ) : (
+            <>
+              <config.icon className="mx-auto h-10 w-10 text-gray-400" />
+              <p className="mt-2 text-gray-600 dark:text-gray-400">Drag & drop image here</p>
+              <button
+                type="button"
+                onClick={() => document.getElementById(`image-upload-${angle}`).click()}
+                className="mt-3 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors text-sm"
+              >
+                Choose File
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    )
+  }
+
   // Pre-compute all dynamic classNames as variables BEFORE JSX
   const stepStyles = PIPELINE_STEPS.map((_, idx) => {
     if (idx < currentStep) return 'flex items-center justify-center w-12 h-12 rounded-full border-2 transition-all bg-primary-600 border-primary-600 text-white'
@@ -162,14 +248,12 @@ export default function SellerUpload({ onAnalysisComplete }) {
     return 'absolute top-6 left-1/2 w-full h-0.5 -ml-1/2 ' + (idx < currentStep ? 'bg-primary-600' : 'bg-gray-200 dark:bg-gray-700')
   })
 
-  const dropzoneStyle = 'border-2 border-dashed rounded-lg p-8 text-center transition-colors cursor-pointer ' + (dragActive ? 'border-primary-400 bg-primary-50 dark:bg-primary-900/20' : 'border-gray-300 dark:border-gray-600 hover:border-primary-400')
-
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-8 px-4">
       <div className="max-w-3xl mx-auto">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Create New Listing</h1>
-          <p className="text-gray-600 dark:text-gray-400">Upload product images and details for AI-powered condition verification</p>
+          <p className="text-gray-600 dark:text-gray-400">Upload product images from multiple angles for AI-powered condition verification</p>
         </div>
 
         {isAnalyzing && (
@@ -236,135 +320,101 @@ export default function SellerUpload({ onAnalysisComplete }) {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
-              <h3 className="font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-                <Upload className="w-5 h-5 text-primary-600" />
-                Product Images
-              </h3>
-              <div
-                className={dropzoneStyle}
-                onDragEnter={handleDrag}
-                onDragLeave={handleDrag}
-                onDragOver={handleDrag}
-                onDrop={handleDrop}
-              >
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleFileChange}
-                  className="hidden"
-                  id="image-upload"
-                  disabled={isAnalyzing}
-                />
-                {preview ? (
-                  <div className="relative max-w-xs mx-auto">
-                    <img src={preview} alt="Preview" className="rounded-lg shadow-lg max-h-64 object-cover" />
-                    <button
-                      type="button"
-                      onClick={() => { setImage(null); setPreview(null); }}
-                      className="absolute top-2 right-2 p-1 bg-red-500 text-white rounded-full hover:bg-red-600"
-                      aria-label="Remove image"
-                    >
-                      <AlertTriangle className="w-4 h-4" />
-                    </button>
+              <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
+                <h3 className="font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                  <Upload className="w-5 h-5 text-primary-600" />
+                  Product Images (Multi-Angle)
+                </h3>
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                  Upload at least one image. Add back and sides/ports views for multi-angle consistency check.
+                </p>
+                <div className="grid gap-4 md:grid-cols-3">
+                  {renderDropzone('front')}
+                  {renderDropzone('back')}
+                  {renderDropzone('sides_ports')}
+                </div>
+              </div>
+
+              <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 space-y-4">
+                <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                  <Package className="w-5 h-5 text-primary-600" />
+                  Product Details
+                </h3>
+                <div className="grid gap-4 md:grid-cols-2">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Product Name *</label>
+                    <input
+                      type="text"
+                      name="product_name"
+                      value={formData.product_name}
+                      onChange={handleChange}
+                      placeholder="e.g., iPhone 14 Pro Max 256GB"
+                      className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                      required
+                    />
                   </div>
-                ) : (
-                  <>
-                    <Upload className="mx-auto h-12 w-12 text-gray-400" />
-                    <p className="mt-2 text-gray-600 dark:text-gray-400">Drag & drop image here, or click to browse</p>
-                    <p className="text-sm text-gray-500 dark:text-gray-500 mt-1">Supports: JPG, PNG, WebP (max 10MB)</p>
-                    <button
-                      type="button"
-                      onClick={() => document.getElementById('image-upload').click()}
-                      className="mt-4 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors"
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Category</label>
+                    <select
+                      name="category"
+                      value={formData.category}
+                      onChange={handleChange}
+                      className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                     >
-                      Choose File
-                    </button>
-                  </>
-                )}
-              </div>
-            </div>
-
-            <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 space-y-4">
-              <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                <Package className="w-5 h-5 text-primary-600" />
-                Product Details
-              </h3>
-              <div className="grid gap-4 md:grid-cols-2">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Product Name *</label>
-                  <input
-                    type="text"
-                    name="product_name"
-                    value={formData.product_name}
-                    onChange={handleChange}
-                    placeholder="e.g., iPhone 14 Pro Max 256GB"
-                    className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Category</label>
-                  <select
-                    name="category"
-                    value={formData.category}
-                    onChange={handleChange}
-                    className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                  >
-                    <option value="Electronics">Electronics</option>
-                    <option value="Fashion">Fashion</option>
-                    <option value="Home & Garden">Home & Garden</option>
-                    <option value="Sports">Sports</option>
-                    <option value="Other">Other</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Original Price ($) *</label>
-                  <input
-                    type="number"
-                    name="base_price"
-                    value={formData.base_price}
-                    onChange={handleChange}
-                    placeholder="1000.00"
-                    step="0.01"
-                    min="0.01"
-                    className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Seller *</label>
-                  <select
-                    name="seller_id"
-                    value={formData.seller_id}
-                    onChange={handleChange}
-                    className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                  >
-                    {sellers.map(s => (
-                      <option key={s.seller_id} value={s.seller_id}>
-                        {s.name} (Trust: {s.trust_score}/100)
-                      </option>
-                    ))}
-                  </select>
+                      <option value="Electronics">Electronics</option>
+                      <option value="Fashion">Fashion</option>
+                      <option value="Home & Garden">Home & Garden</option>
+                      <option value="Sports">Sports</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Original Price ($) *</label>
+                    <input
+                      type="number"
+                      name="base_price"
+                      value={formData.base_price}
+                      onChange={handleChange}
+                      placeholder="1000.00"
+                      step="0.01"
+                      min="0.01"
+                      className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Seller *</label>
+                    <select
+                      name="seller_id"
+                      value={formData.seller_id}
+                      onChange={handleChange}
+                      className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                    >
+                      {sellers.map(s => (
+                        <option key={s.seller_id} value={s.seller_id}>
+                          {s.name} (Trust: {s.trust_score}/100)
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {error && (
-              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 text-red-700 dark:text-red-300 flex items-center gap-2">
-                <AlertTriangle className="w-5 h-5 flex-shrink-0" />
-                {error}
-              </div>
-            )}
+              {error && (
+                <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 text-red-700 dark:text-red-300 flex items-center gap-2">
+                  <AlertTriangle className="w-5 h-5 flex-shrink-0" />
+                  {error}
+                </div>
+              )}
 
-            <button
-              type="submit"
-              disabled={isAnalyzing}
-              className="w-full py-3 px-6 bg-primary-600 text-white rounded-lg font-medium hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            >
-              {isAnalyzing ? 'Analyzing...' : 'Submit for AI Verification'}
-            </button>
-          </form>
+              <button
+                type="submit"
+                disabled={isAnalyzing || !hasAnyImage()}
+                className="w-full py-3 px-6 bg-primary-600 text-white rounded-lg font-medium hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                {isAnalyzing ? 'Analyzing...' : 'Submit for AI Verification'}
+              </button>
+            </form>
           </>
         )}
       </div>
