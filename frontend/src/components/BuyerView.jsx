@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
+import InspectionCertificate from './InspectionCertificate'
 import { 
   ChevronDown, Shield, Eye, DollarSign, Users, MessageSquare, 
-  Send, Zap, CheckCircle, AlertCircle, Info, Star, Package, AlertTriangle, Image as ImageIcon
+  Send, Zap, CheckCircle, AlertCircle, Info, Star, Package, AlertTriangle, Image as ImageIcon, Download
 } from 'lucide-react'
 
 
@@ -52,6 +53,7 @@ export default function BuyerView() {
   const [sending, setSending] = useState(false)
   const [viewMode, setViewMode] = useState('gallery')
   const [activeImage, setActiveImage] = useState(null)
+  const [showCertificate, setShowCertificate] = useState(false)
 
   useEffect(() => {
     fetch('http://localhost:8000/api/listings')
@@ -224,6 +226,14 @@ export default function BuyerView() {
             </select>
             <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
           </div>
+          <button
+            onClick={() => setShowCertificate(true)}
+            disabled={!selectedListing}
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 disabled:opacity-50 flex items-center gap-2"
+          >
+            <Download className="w-4 h-4" />
+            Download Certificate
+          </button>
         </div>
 
         <div className="grid gap-6 lg:grid-cols-3">
@@ -573,6 +583,13 @@ export default function BuyerView() {
           </div>
         </div>
       </div>
+
+      {showCertificate && selectedListing && (
+        <InspectionCertificate
+          listing={selectedListing}
+          onClose={() => setShowCertificate(false)}
+        />
+      )}
     </div>
   )
 }
