@@ -140,7 +140,27 @@ async def get_listing(listing_id: str):
     listing = get_listing_by_id(listing_id)
     if not listing:
         raise HTTPException(status_code=404, detail="Listing not found")
-    return listing
+
+    # Normalize image URLs for backward compatibility with older stored listings
+    def _to_upload_url(path: str | None) -> str | None:
+        if not path:
+            return None
+        filename = os.path.basename(path.replace("\\", "/"))
+        return f"/uploads/{filename}"
+
+    normalized = dict(listing)
+    raw_urls = normalized.get("image_urls") or {}
+    if raw_urls:
+        normalized["image_urls"] = {
+            angle: _to_upload_url(p) for angle, p in raw_urls.items() if p
+        }
+    elif normalized.get("image_path"):
+        normalized["image_urls"] = {"front": _to_upload_url(normalized["image_path"])}
+
+    if not normalized.get("primary_image_url") and normalized.get("image_path"):
+        normalized["primary_image_url"] = _to_upload_url(normalized["image_path"])
+
+    return normalized
 
 
 @app.get("/api/sellers")
@@ -148,7 +168,32 @@ async def list_sellers():
     """Get all sellers with trust info."""
     from tools.pricing_trust_tools import _load_sellers
     sellers_data = _load_sellers()
-    return sellers_data
+    sellers = {
+        sid: {**info, "seller_id": sid}
+        for sid, info in sellers_data.get("sellers", {}).items()
+    }
+    return {"sellers": sellers}
+
+
+@app.post("/api/admin/reset")
+async def reset_demo():
+    """Clear all saved listings, perceptual hashes, and uploaded listing images."""
+    import json
+    data_dir = os.path.join(os.path.dirname(__file__), "data")
+    for fname in ("listings.json", "uploaded_hashes.json"):
+        fpath = os.path.join(data_dir, fname)
+        with open(fpath, "w") as f:
+            json.dump([], f)
+
+    for entry in os.listdir(uploads_dir):
+        if entry.startswith("test_product"):
+            continue
+        entry_path = os.path.join(uploads_dir, entry)
+        if os.path.isfile(entry_path):
+            os.remove(entry_path)
+
+    session_codes.clear()
+    return {"success": True, "message": "Demo data reset"}
 
 
 @app.post("/api/chat")
@@ -190,6 +235,10 @@ async def file_dispute(
     
     # Get original image path from listing
     original_path = listing.get("image_path")
+    if original_path and not os.path.exists(original_path):
+        candidate = os.path.join(uploads_dir, os.path.basename(original_path.replace("\\", "/")))
+        if os.path.exists(candidate):
+            original_path = candidate
     if not original_path or not os.path.exists(original_path):
         raise HTTPException(status_code=400, detail="Original listing image not found")
     

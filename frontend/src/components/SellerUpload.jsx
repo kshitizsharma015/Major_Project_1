@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Upload, Package, DollarSign, Users, ArrowRight, CheckCircle, Loader2, Truck, Shield, AlertTriangle, Eye, MessageSquare, Image as ImageIcon } from 'lucide-react'
-
+import { Upload, Package, DollarSign, Users, ArrowRight, CheckCircle, Loader2, Truck, Shield, AlertTriangle, Eye, MessageSquare, Image as ImageIcon, X, RefreshCw } from 'lucide-react'
 
 const PIPELINE_STEPS = [
   { id: 'fraud', label: 'Fraud Check', icon: Shield, desc: 'Verifying authenticity & duplicates' },
@@ -15,6 +14,25 @@ const ANGLE_CONFIG = {
   sides_ports: { label: 'Sides / Ports', icon: Truck, desc: 'Side angles and port details' }
 }
 
+const SEVERITY_BADGES = {
+  'None / Like New': { class: 'badge-verified', label: 'Like New', icon: CheckCircle },
+  'Minor Cosmetic': { class: 'badge-cosmetic', label: 'Minor', icon: AlertTriangle },
+  'Moderate Damage': { class: 'badge-cosmetic', label: 'Moderate', icon: AlertTriangle },
+  'Functional Risk': { class: 'badge-risk', label: 'Risk', icon: AlertTriangle },
+}
+
+const FRAUD_BADGES = {
+  'Authentic': { class: 'badge-authentic', label: 'Authentic', icon: CheckCircle },
+  'Suspicious': { class: 'badge-suspicious', label: 'Suspicious', icon: AlertTriangle },
+  'Flagged Duplicate': { class: 'badge-flagged', label: 'Flagged', icon: AlertTriangle },
+}
+
+const GRADE_BADGES = {
+  'A': { class: 'badge-grade-a', label: 'Grade A', desc: 'Excellent' },
+  'B': { class: 'badge-grade-b', label: 'Grade B', desc: 'Good' },
+  'C': { class: 'badge-grade-c', label: 'Grade C', desc: 'Fair' },
+  'D': { class: 'badge-grade-d', label: 'Grade D', desc: 'Poor' },
+}
 
 export default function SellerUpload({ onAnalysisComplete }) {
   const [formData, setFormData] = useState({
@@ -44,11 +62,18 @@ export default function SellerUpload({ onAnalysisComplete }) {
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [currentStep, setCurrentStep] = useState(0)
   const [error, setError] = useState(null)
+  const [result, setResult] = useState(null)
 
   useEffect(() => {
     fetch('http://localhost:8000/api/sellers')
       .then(r => r.json())
-      .then(data => setSellers(Object.values(data.sellers)))
+      .then(data => {
+        const list = Object.entries(data.sellers || {}).map(([id, s]) => ({
+          seller_id: s.seller_id || id,
+          ...s
+        }))
+        setSellers(list)
+      })
       .catch(() => setSellers([
         { seller_id: 'seller_1', name: 'TechRenew Store', trust_score: 94 },
         { seller_id: 'seller_2', name: 'GadgetHub Resale', trust_score: 72 },
@@ -80,7 +105,7 @@ export default function SellerUpload({ onAnalysisComplete }) {
         }
         return prev + 1
       })
-    }, 3000)
+    }, 2500)
     return () => clearInterval(interval)
   }, [isAnalyzing])
 
@@ -124,6 +149,7 @@ export default function SellerUpload({ onAnalysisComplete }) {
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError(null)
+    setResult(null)
 
     if (!hasAnyImage()) {
       setError('Please upload at least one product image')
@@ -158,13 +184,10 @@ export default function SellerUpload({ onAnalysisComplete }) {
       })
       const data = await resp.json()
       if (!resp.ok) throw new Error(data.detail || 'Analysis failed')
-      
+
+      setResult(data.listing)
       setIsAnalyzing(false)
       setCurrentStep(PIPELINE_STEPS.length - 1)
-      
-      setTimeout(() => {
-        if (onAnalysisComplete) onAnalysisComplete(data.listing.listing_id)
-      }, 1000)
     } catch (err) {
       setIsAnalyzing(false)
       setError(err.message)
@@ -176,95 +199,184 @@ export default function SellerUpload({ onAnalysisComplete }) {
     setFormData(prev => ({ ...prev, [name]: value }))
   }
 
-  const renderDropzone = (angle) => {
-    const config = ANGLE_CONFIG[angle]
-    const isActive = dragActive[angle]
-    const preview = previews[angle]
-    const imageFile = images[angle]
-    
-    const dropzoneStyle = 'border-2 border-dashed rounded-lg p-6 text-center transition-colors cursor-pointer ' + (isActive ? 'border-primary-400 bg-primary-50 dark:bg-primary-900/20' : 'border-gray-300 dark:border-gray-600 hover:border-primary-400')
+  // Result display
+  if (result) {
+    const severity = result.inspection?.severity || 'Unknown'
+    const fraudStatus = result.fraud_analysis?.fraud_status || 'Unknown'
+    const grade = result.refurbished_grade?.grade || 'B'
+    const pricing = result.pricing_trust?.fair_price_range
+    const seller = result.pricing_trust?.seller_trust
+
+    const severityBadge = SEVERITY_BADGES[severity] || { class: 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200', label: severity, icon: AlertTriangle }
+    const fraudBadge = FRAUD_BADGES[fraudStatus] || { class: 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200', label: fraudStatus, icon: AlertTriangle }
+    const gradeBadge = GRADE_BADGES[grade] || { class: 'badge-grade-b', label: `Grade ${grade}`, desc: 'Good' }
+
+    const SeverityIcon = severityBadge.icon
+    const FraudIcon = fraudBadge.icon
 
     return (
-      <div key={angle} className="space-y-3">
-        <label className="text-sm font-medium text-gray-700 dark:text-gray-300">{config.label}</label>
-        <p className="text-xs text-gray-500 dark:text-gray-400">{config.desc}</p>
-        <div
-          className={dropzoneStyle}
-          onDragEnter={(e) => handleDrag(angle, e)}
-          onDragLeave={(e) => handleDrag(angle, e)}
-          onDragOver={(e) => handleDrag(angle, e)}
-          onDrop={(e) => handleDrop(angle, e)}
-        >
-          <input
-            type="file"
-            accept="image/*"
-            onChange={(e) => handleFileChange(angle, e)}
-            className="hidden"
-            id={`image-upload-${angle}`}
-            disabled={isAnalyzing}
-          />
-          {preview ? (
-            <div className="relative max-w-xs mx-auto">
-              <img src={preview} alt={config.label} className="rounded-lg shadow-lg max-h-48 object-cover" />
-              <button
-                type="button"
-                onClick={() => removeImage(angle)}
-                className="absolute top-2 right-2 p-1 bg-red-500 text-white rounded-full hover:bg-red-600"
-                aria-label={`Remove ${config.label}`}
-              >
-                <AlertTriangle className="w-4 h-4" />
-              </button>
+      <div className="animate-slide-up">
+        <div className="max-w-3xl mx-auto space-y-6">
+          {/* Success Header */}
+          <div className="text-center py-8">
+            <div className="w-16 h-16 rounded-2xl bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center mx-auto mb-4">
+              <CheckCircle className="w-8 h-8 text-emerald-600 dark:text-emerald-400" />
             </div>
-          ) : (
-            <>
-              <config.icon className="mx-auto h-10 w-10 text-gray-400" />
-              <p className="mt-2 text-gray-600 dark:text-gray-400">Drag & drop image here</p>
-              <button
-                type="button"
-                onClick={() => document.getElementById(`image-upload-${angle}`).click()}
-                className="mt-3 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors text-sm"
-              >
-                Choose File
-              </button>
-            </>
-          )}
+            <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Listing Created Successfully</h2>
+            <p className="text-slate-600 dark:text-slate-400">Your product has been verified and is ready for buyers</p>
+          </div>
+
+          {/* Key Results Cards */}
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 p-5 card-hover">
+              <div className="flex items-center gap-3">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${severityBadge.class}`}>
+                  <SeverityIcon className="w-5 h-5" />
+                </div>
+                <div>
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Condition</p>
+                  <p className="font-semibold text-slate-900 dark:text-white">{severityBadge.label}</p>
+                </div>
+              </div>
+            </div>
+            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 p-5 card-hover">
+              <div className="flex items-center gap-3">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${fraudBadge.class}`}>
+                  <FraudIcon className="w-5 h-5" />
+                </div>
+                <div>
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Authenticity</p>
+                  <p className="font-semibold text-slate-900 dark:text-white">{fraudBadge.label}</p>
+                </div>
+              </div>
+            </div>
+            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 p-5 card-hover">
+              <div className="flex items-center gap-3">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${gradeBadge.class}`}>
+                  <span className="font-bold text-sm">{grade}</span>
+                </div>
+                <div>
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Refurbished Grade</p>
+                  <p className="font-semibold text-slate-900 dark:text-white">{gradeBadge.label}</p>
+                </div>
+              </div>
+            </div>
+            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 p-5 card-hover">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center">
+                  <DollarSign className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                </div>
+                <div>
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Fair Price</p>
+                  <p className="font-semibold text-slate-900 dark:text-white">${pricing?.recommended_price?.toFixed(2) || 'N/A'}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <button
+              onClick={() => {
+                setResult(null)
+                setImages({ front: null, back: null, sides_ports: null })
+                setPreviews({ front: null, back: null, sides_ports: null })
+                setFormData({ product_name: '', category: 'Electronics', base_price: '', seller_id: 'seller_1' })
+                setCurrentStep(0)
+              }}
+              className="w-full sm:w-auto px-6 py-3 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-700 transition-all duration-200 shadow-lg shadow-indigo-500/25"
+            >
+              <Package className="w-4 h-4 inline mr-2" />
+              Create Another Listing
+            </button>
+            <button
+              onClick={() => onAnalysisComplete?.(result.listing_id)}
+              className="w-full sm:w-auto px-6 py-3 bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 rounded-xl font-medium hover:bg-slate-50 dark:hover:bg-slate-700 transition-all duration-200"
+            >
+              <ArrowRight className="w-4 h-4 inline mr-2" />
+              View in Buyer View
+            </button>
+          </div>
         </div>
       </div>
     )
   }
 
-  // Pre-compute all dynamic classNames as variables BEFORE JSX
+  // Loading skeleton for sellers
+  if (sellers.length === 0 && !isAnalyzing) {
+    return (
+      <div className="max-w-3xl mx-auto space-y-6 animate-fade-in">
+        {[1, 2, 3].map(i => (
+          <div key={i} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 p-6">
+            <div className="skeleton h-4 w-1/4 rounded mb-4" />
+            <div className="skeleton h-4 w-full rounded" />
+            <div className="skeleton h-4 w-full rounded mt-2" />
+          </div>
+        ))}
+      </div>
+    )
+  }
+
+  // Pre-compute step styles
   const stepStyles = PIPELINE_STEPS.map((_, idx) => {
-    if (idx < currentStep) return 'flex items-center justify-center w-12 h-12 rounded-full border-2 transition-all bg-primary-600 border-primary-600 text-white'
-    if (idx === currentStep) return 'flex items-center justify-center w-12 h-12 rounded-full border-2 transition-all bg-primary-100 border-primary-600 text-primary-600 animate-pulse'
-    return 'flex items-center justify-center w-12 h-12 rounded-full border-2 transition-all bg-gray-100 border-gray-300 text-gray-400 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-500'
+    if (idx < currentStep) return 'flex items-center justify-center w-12 h-12 rounded-xl transition-all bg-indigo-600 text-white shadow-lg shadow-indigo-500/25'
+    if (idx === currentStep) return 'flex items-center justify-center w-12 h-12 rounded-xl transition-all bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 animate-pulse-soft ring-4 ring-indigo-500/20'
+    return 'flex items-center justify-center w-12 h-12 rounded-xl transition-all bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500'
   })
 
   const stepLabelStyles = PIPELINE_STEPS.map((_, idx) => {
-    return 'mt-2 text-xs font-medium text-center w-28 ' + (idx <= currentStep ? 'text-primary-600 dark:text-primary-400' : 'text-gray-500 dark:text-gray-400')
+    return 'mt-2 text-xs font-medium text-center w-28 ' + (idx <= currentStep ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400')
   })
 
   const connectorStyles = PIPELINE_STEPS.map((_, idx) => {
-    return 'absolute top-6 left-1/2 w-full h-0.5 -ml-1/2 ' + (idx < currentStep ? 'bg-primary-600' : 'bg-gray-200 dark:bg-gray-700')
+    return 'absolute top-6 left-1/2 w-full h-0.5 -ml-1/2 ' + (idx < currentStep ? 'bg-indigo-600' : 'bg-slate-200 dark:bg-slate-700')
   })
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-8 px-4">
-      <div className="max-w-3xl mx-auto">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Create New Listing</h1>
-          <p className="text-gray-600 dark:text-gray-400">Upload product images from multiple angles for AI-powered condition verification</p>
+    <div className="animate-fade-in">
+      <div className="max-w-3xl mx-auto space-y-6">
+        {/* Session Code Callout */}
+        <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200/50 dark:border-amber-800/50 rounded-2xl p-6">
+          <div className="flex items-start gap-4">
+            <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center flex-shrink-0">
+              <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+            </div>
+            <div className="flex-1">
+              <h3 className="font-bold text-amber-900 dark:text-amber-200 mb-1">Physical Ownership Verification</h3>
+              <p className="text-amber-700 dark:text-amber-300 text-sm mb-3">
+                Write this code on a sticky note next to your item to prove physical ownership:
+              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="font-mono font-bold text-2xl lg:text-3xl bg-white dark:bg-slate-800 px-4 py-2 rounded-xl border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-100 tracking-widest select-all">
+                  {sessionCode}
+                </span>
+                <button
+                  onClick={regenerateSessionCode}
+                  disabled={isAnalyzing}
+                  className="px-4 py-2 text-sm font-medium bg-amber-600 text-white rounded-xl hover:bg-amber-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center gap-2"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                  Regenerate
+                </button>
+              </div>
+              {sessionCodeError && (
+                <p className="text-xs text-amber-500 dark:text-amber-400 mt-2">{sessionCodeError}</p>
+              )}
+            </div>
+          </div>
         </div>
 
+        {/* Pipeline Progress */}
         {isAnalyzing && (
-          <div className="mb-8 p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
-            <h3 className="font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-              <Loader2 className="w-5 h-5 animate-spin text-primary-600" />
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 p-6">
+            <h3 className="font-semibold text-slate-900 dark:text-white mb-6 flex items-center gap-2">
+              <Loader2 className="w-5 h-5 animate-spin text-indigo-600" />
               AI Agent Pipeline Progress
             </h3>
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between relative">
+              <div className="absolute top-6 left-12 right-12 h-0.5 bg-slate-200 dark:bg-slate-700" />
               {PIPELINE_STEPS.map((step, idx) => (
-                <div key={step.id} className="flex flex-col items-center relative">
+                <div key={step.id} className="flex flex-col items-center relative z-10">
                   <div className={stepStyles[idx]}>
                     {idx < currentStep ? (
                       <CheckCircle className="w-6 h-6" />
@@ -281,141 +393,191 @@ export default function SellerUpload({ onAnalysisComplete }) {
                 </div>
               ))}
             </div>
-            <p className="mt-4 text-sm text-center text-gray-600 dark:text-gray-400">
+            <p className="mt-6 text-sm text-center text-slate-600 dark:text-slate-400">
               {PIPELINE_STEPS[currentStep]?.desc || 'Processing...'}
             </p>
           </div>
         )}
 
         {!isAnalyzing && (
-          <>
-            {/* Session Code Callout */}
-            <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-6 mb-6">
-              <div className="flex items-start gap-3">
-                <div className="bg-amber-100 dark:bg-amber-900 text-amber-800 dark:text-amber-200 rounded-lg p-2 flex-shrink-0">
-                  <AlertTriangle className="w-5 h-5" />
+          <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Product Images */}
+            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 p-6">
+              <div className="flex items-center justify-between mb-6">
+                <h3 className="font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                  <Upload className="w-5 h-5 text-indigo-600" />
+                  Product Images (Multi-Angle)
+                </h3>
+                <span className="text-xs text-slate-500 dark:text-slate-400">
+                  {Object.values(images).filter(Boolean).length}/3 uploaded
+                </span>
+              </div>
+              <p className="text-sm text-slate-600 dark:text-slate-400 mb-6">
+                Upload at least one image. Add back and sides/ports views for multi-angle consistency check.
+              </p>
+              <div className="grid gap-4 md:grid-cols-3">
+                {Object.keys(ANGLE_CONFIG).map((angle) => {
+                  const config = ANGLE_CONFIG[angle]
+                  const isActive = dragActive[angle]
+                  const preview = previews[angle]
+                  const imageFile = images[angle]
+
+                  const dropzoneStyle = `
+                    border-2 border-dashed rounded-2xl p-6 text-center transition-all duration-200 cursor-pointer relative overflow-hidden
+                    ${isActive 
+                      ? 'border-indigo-400 bg-indigo-50 dark:bg-indigo-900/20' 
+                      : 'border-slate-300 dark:border-slate-600 hover:border-indigo-400'}
+                  `
+
+                  return (
+                    <div key={angle} className="space-y-3">
+                      <label className="text-sm font-medium text-slate-700 dark:text-slate-300">{config.label}</label>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{config.desc}</p>
+                      <div
+                        className={dropzoneStyle}
+                        onDragEnter={(e) => handleDrag(angle, e)}
+                        onDragLeave={(e) => handleDrag(angle, e)}
+                        onDragOver={(e) => handleDrag(angle, e)}
+                        onDrop={(e) => handleDrop(angle, e)}
+                      >
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={(e) => handleFileChange(angle, e)}
+                          className="hidden"
+                          id={`image-upload-${angle}`}
+                          disabled={isAnalyzing}
+                        />
+                        {preview ? (
+                          <div className="relative max-w-xs mx-auto">
+                            <img
+                              src={preview}
+                              alt={config.label}
+                              className="rounded-xl shadow-lg max-h-48 object-cover w-full"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => removeImage(angle)}
+                              className="absolute top-2 right-2 p-1.5 bg-rose-500 text-white rounded-full hover:bg-rose-600 transition-colors"
+                              aria-label={`Remove ${config.label}`}
+                            >
+                              <X className="w-4 h-4" />
+                            </button>
+                          </div>
+                        ) : (
+                          <>
+                            <config.icon className="mx-auto h-10 w-10 text-slate-400 dark:text-slate-500 mb-3" />
+                            <p className="text-slate-600 dark:text-slate-400 mb-1">Drag & drop image here</p>
+                            <p className="text-xs text-slate-400 dark:text-slate-500 mb-3">or</p>
+                            <button
+                              type="button"
+                              onClick={() => document.getElementById(`image-upload-${angle}`).click()}
+                              className="px-4 py-2 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition-colors text-sm font-medium"
+                            >
+                              Choose File
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* Product Details */}
+            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 p-6 space-y-6">
+              <h3 className="font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                <Package className="w-5 h-5 text-indigo-600" />
+                Product Details
+              </h3>
+              <div className="grid gap-4 md:grid-cols-2">
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Product Name *</label>
+                  <input
+                    type="text"
+                    name="product_name"
+                    value={formData.product_name}
+                    onChange={handleChange}
+                    placeholder="e.g., iPhone 14 Pro Max 256GB"
+                    className="w-full px-4 py-3 border border-slate-300 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-colors"
+                    required
+                  />
                 </div>
                 <div>
-                  <h3 className="font-bold text-amber-900 dark:text-amber-200 mb-1">Physical Ownership Verification</h3>
-                  <p className="text-amber-700 dark:text-amber-300 text-sm mb-2">
-                    Write this code on a sticky note next to your item to prove physical ownership:
-                  </p>
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono font-bold text-2xl bg-white dark:bg-gray-800 px-3 py-1 rounded border border-amber-400">
-                      {sessionCode}
-                    </span>
-                    <button
-                      onClick={regenerateSessionCode}
-                      disabled={isAnalyzing}
-                      className="ml-2 px-3 py-1 text-xs bg-amber-600 text-white rounded hover:bg-amber-700 disabled:opacity-50"
-                    >
-                      Regenerate
-                    </button>
-                  </div>
-                  {sessionCodeError && (
-                    <p className="text-xs text-amber-500 dark:text-amber-400 mt-1">{sessionCodeError}</p>
-                  )}
+                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Category</label>
+                  <select
+                    name="category"
+                    value={formData.category}
+                    onChange={handleChange}
+                    className="w-full px-4 py-3 border border-slate-300 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-colors"
+                  >
+                    <option value="Electronics">Electronics</option>
+                    <option value="Fashion">Fashion</option>
+                    <option value="Home & Garden">Home & Garden</option>
+                    <option value="Sports">Sports</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Original Price ($) *</label>
+                  <input
+                    type="number"
+                    name="base_price"
+                    value={formData.base_price}
+                    onChange={handleChange}
+                    placeholder="1000.00"
+                    step="0.01"
+                    min="0.01"
+                    className="w-full px-4 py-3 border border-slate-300 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-colors"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Seller *</label>
+                  <select
+                    name="seller_id"
+                    value={formData.seller_id}
+                    onChange={handleChange}
+                    className="w-full px-4 py-3 border border-slate-300 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-colors"
+                  >
+                    {sellers.map(s => (
+                      <option key={s.seller_id} value={s.seller_id}>
+                        {s.name} (Trust: {s.trust_score}/100)
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
-                <h3 className="font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-                  <Upload className="w-5 h-5 text-primary-600" />
-                  Product Images (Multi-Angle)
-                </h3>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
-                  Upload at least one image. Add back and sides/ports views for multi-angle consistency check.
-                </p>
-                <div className="grid gap-4 md:grid-cols-3">
-                  {renderDropzone('front')}
-                  {renderDropzone('back')}
-                  {renderDropzone('sides_ports')}
-                </div>
+            {/* Error Display */}
+            {error && (
+              <div className="bg-rose-50 dark:bg-rose-900/20 border border-rose-200/50 dark:border-rose-800/50 rounded-xl p-4 text-rose-700 dark:text-rose-300 flex items-center gap-3 animate-fade-in">
+                <AlertTriangle className="w-5 h-5 flex-shrink-0" />
+                <span>{error}</span>
               </div>
+            )}
 
-              <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 space-y-4">
-                <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                  <Package className="w-5 h-5 text-primary-600" />
-                  Product Details
-                </h3>
-                <div className="grid gap-4 md:grid-cols-2">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Product Name *</label>
-                    <input
-                      type="text"
-                      name="product_name"
-                      value={formData.product_name}
-                      onChange={handleChange}
-                      placeholder="e.g., iPhone 14 Pro Max 256GB"
-                      className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Category</label>
-                    <select
-                      name="category"
-                      value={formData.category}
-                      onChange={handleChange}
-                      className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                    >
-                      <option value="Electronics">Electronics</option>
-                      <option value="Fashion">Fashion</option>
-                      <option value="Home & Garden">Home & Garden</option>
-                      <option value="Sports">Sports</option>
-                      <option value="Other">Other</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Original Price ($) *</label>
-                    <input
-                      type="number"
-                      name="base_price"
-                      value={formData.base_price}
-                      onChange={handleChange}
-                      placeholder="1000.00"
-                      step="0.01"
-                      min="0.01"
-                      className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Seller *</label>
-                    <select
-                      name="seller_id"
-                      value={formData.seller_id}
-                      onChange={handleChange}
-                      className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                    >
-                      {sellers.map(s => (
-                        <option key={s.seller_id} value={s.seller_id}>
-                          {s.name} (Trust: {s.trust_score}/100)
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-              </div>
-
-              {error && (
-                <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 text-red-700 dark:text-red-300 flex items-center gap-2">
-                  <AlertTriangle className="w-5 h-5 flex-shrink-0" />
-                  {error}
-                </div>
+            {/* Submit Button */}
+            <button
+              type="submit"
+              disabled={isAnalyzing || !hasAnyImage()}
+              className="w-full py-4 px-6 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2"
+            >
+              {isAnalyzing ? (
+                <>
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                  Analyzing with AI...
+                </>
+              ) : (
+                <>
+                  <Shield className="w-5 h-5" />
+                  Submit for AI Verification
+                </>
               )}
-
-              <button
-                type="submit"
-                disabled={isAnalyzing || !hasAnyImage()}
-                className="w-full py-3 px-6 bg-primary-600 text-white rounded-lg font-medium hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-              >
-                {isAnalyzing ? 'Analyzing...' : 'Submit for AI Verification'}
-              </button>
-            </form>
-          </>
+            </button>
+          </form>
         )}
       </div>
     </div>

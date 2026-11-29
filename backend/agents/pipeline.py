@@ -23,6 +23,14 @@ def _load_listings() -> list:
     return []
 
 
+def _to_upload_url(path: str | None) -> str | None:
+    """Convert a local upload file path to a /uploads/<filename> URL path."""
+    if not path:
+        return None
+    filename = os.path.basename(path.replace("\\", "/"))
+    return f"/uploads/{filename}"
+
+
 def _save_listings(listings: list) -> None:
     with open(LISTINGS_FILE, "w") as f:
         json.dump(listings, f, indent=2)
@@ -90,7 +98,8 @@ def run_full_pipeline(
         "seller_id": seller_id,
         "image_paths": image_paths,
         "image_path": primary_image,
-        "image_urls": {angle: path for angle, path in image_paths.items() if path},
+        "primary_image_url": _to_upload_url(primary_image),
+        "image_urls": {angle: _to_upload_url(path) for angle, path in image_paths.items() if path},
         "fraud_analysis": fraud_result,
         "inspection": {
             **inspector_result,
