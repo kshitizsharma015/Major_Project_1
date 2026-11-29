@@ -1,31 +1,40 @@
-import { useState, useEffect } from 'react'
-import { Package, Search, AlertTriangle, Shield, RotateCcw, Sun, Moon } from 'lucide-react'
+import { useState, useEffect, useCallback } from 'react'
+import {
+  Package, ShoppingBag, AlertTriangle, Shield, RotateCcw,
+  LogOut, CheckCircle2, XCircle, X
+} from 'lucide-react'
+import LoginPage from './components/LoginPage'
 import SellerUpload from './components/SellerUpload'
 import BuyerView from './components/BuyerView'
 import DisputeCenter from './components/DisputeCenter'
 import './App.css'
 
+const STORAGE_KEY = 'trustlens_user'
+
 const TABS = [
   { id: 'seller', label: 'Seller Upload', icon: Package },
-  { id: 'buyer', label: 'Buyer View', icon: Search },
+  { id: 'buyer', label: 'Buyer Marketplace', icon: ShoppingBag },
   { id: 'dispute', label: 'Dispute Center', icon: AlertTriangle },
 ]
 
 const PAGE_CONFIG = {
   seller: {
-    title: 'Seller Upload',
-    subtitle: 'Create verified listings with AI-powered condition analysis',
+    title: 'Seller Verification Studio',
+    subtitle: 'Upload multi-angle photos and proof-of-possession to generate a verified listing.',
     icon: Package,
+    badge: '5-Agent AI Pipeline'
   },
   buyer: {
-    title: 'Buyer View',
-    subtitle: 'Browse verified products with transparent condition reports',
-    icon: Search,
+    title: 'Buyer Marketplace',
+    subtitle: 'Inspect verified products, component repair estimates, seller trust, and PDF certificates.',
+    icon: ShoppingBag,
+    badge: 'Verified Reports'
   },
   dispute: {
-    title: 'Dispute Center',
-    subtitle: 'File evidence-based disputes with AI damage verification',
+    title: 'Dispute Resolution Center',
+    subtitle: 'Compare original verified photos against received-item evidence for an instant AI verdict.',
     icon: AlertTriangle,
+    badge: 'Side-by-Side Vision'
   },
 }
 
@@ -34,10 +43,10 @@ function TabButton({ tab, isActive, onClick }) {
   return (
     <button
       onClick={() => onClick(tab.id)}
-      className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 ${
+      className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200 cursor-pointer ${
         isActive
-          ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/25'
-          : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+          ? 'bg-indigo-600 text-white shadow-sm'
+          : 'text-slate-600 hover:text-slate-900 hover:bg-white/70'
       }`}
     >
       <Icon className="w-4 h-4" />
@@ -47,9 +56,35 @@ function TabButton({ tab, isActive, onClick }) {
 }
 
 function App() {
-  const [activeTab, setActiveTab] = useState('seller')
-  const [darkMode, setDarkMode] = useState(false)
+  const [user, setUser] = useState(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY)
+      return saved ? JSON.parse(saved) : null
+    } catch {
+      return null
+    }
+  })
+  const [activeTab, setActiveTab] = useState(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY)
+      const parsed = saved ? JSON.parse(saved) : null
+      return parsed?.role === 'buyer' ? 'buyer' : 'seller'
+    } catch {
+      return 'seller'
+    }
+  })
   const [selectedListingId, setSelectedListingId] = useState(null)
+  const [toast, setToast] = useState(null)
+
+  const showToast = useCallback((message, type = 'success') => {
+    setToast({ id: Date.now(), message, type })
+  }, [])
+
+  useEffect(() => {
+    if (!toast) return
+    const timer = setTimeout(() => setToast(null), 4000)
+    return () => clearTimeout(timer)
+  }, [toast])
 
   useEffect(() => {
     const handleSwitchTab = (e) => {
@@ -57,36 +92,105 @@ function App() {
         setActiveTab(e.detail)
       }
     }
+    const handleToast = (e) => {
+      if (e.detail?.message) {
+        showToast(e.detail.message, e.detail.type || 'success')
+      }
+    }
     window.addEventListener('switch-tab', handleSwitchTab)
-    return () => window.removeEventListener('switch-tab', handleSwitchTab)
-  }, [])
+    window.addEventListener('app-toast', handleToast)
+    return () => {
+      window.removeEventListener('switch-tab', handleSwitchTab)
+      window.removeEventListener('app-toast', handleToast)
+    }
+  }, [showToast])
+
+  const handleLogin = (userData) => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(userData))
+    setUser(userData)
+    setActiveTab(userData.role === 'buyer' ? 'buyer' : 'seller')
+    showToast(`Signed in as ${userData.name}`, 'success')
+  }
+
+  const handleSignOut = () => {
+    localStorage.removeItem(STORAGE_KEY)
+    setUser(null)
+    setSelectedListingId(null)
+  }
 
   const handleAnalysisComplete = (listingId) => {
     if (listingId) setSelectedListingId(listingId)
     setActiveTab('buyer')
+    showToast('Listing verified and published to Buyer Marketplace', 'success')
   }
 
-  const CurrentIcon = PAGE_CONFIG[activeTab].icon
+  const handleResetDemo = () => {
+    if (!window.confirm('Reset demo data? This will clear all listings and uploads.')) return
+    fetch('http://localhost:8000/api/admin/reset', { method: 'POST' })
+      .then((res) => {
+        if (!res.ok) throw new Error('Reset failed')
+        showToast('Demo data cleared', 'success')
+        setTimeout(() => window.location.reload(), 600)
+      })
+      .catch(() => showToast('Failed to reset demo data', 'error'))
+  }
+
+  if (!user) {
+    return <LoginPage onLogin={handleLogin} />
+  }
+
+  const page = PAGE_CONFIG[activeTab]
+  const CurrentIcon = page.icon
 
   return (
-    <div className={`min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors duration-300 ${darkMode ? 'dark' : ''}`}>
-      {/* Sticky Glass Header */}
-      <nav className="sticky top-0 z-50 glass border-b border-slate-200/80 dark:border-slate-800/80">
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
+      {/* Toast Notification */}
+      {toast && (
+        <div className="fixed bottom-5 right-5 z-[100] animate-slide-up">
+          <div className={`flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium ${
+            toast.type === 'error'
+              ? 'bg-rose-50 border-rose-200 text-rose-800'
+              : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+          }`}>
+            {toast.type === 'error' ? (
+              <XCircle className="w-4 h-4 text-rose-600 flex-shrink-0" />
+            ) : (
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+            )}
+            <span>{toast.message}</span>
+            <button
+              onClick={() => setToast(null)}
+              className="p-0.5 rounded-lg hover:bg-black/5 cursor-pointer"
+              aria-label="Dismiss notification"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Sticky Frosted-Glass Navbar */}
+      <nav className="sticky top-0 z-50 backdrop-blur-md bg-white/80 border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 lg:h-18">
-            {/* Logo & Brand */}
+          <div className="flex items-center justify-between h-16">
+            {/* Brand */}
             <div className="flex items-center gap-3">
               <div className="relative">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-indigo-500/25">
-                  <Shield className="w-6 h-6 text-white" />
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-cyan-500 flex items-center justify-center shadow-sm">
+                  <Shield className="w-5 h-5 text-white" />
                 </div>
-                <span className="absolute -bottom-1 -right-1 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white dark:border-slate-950" />
+                <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-white" />
               </div>
-              <span className="text-xl lg:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">TrustLens AI</span>
+              <div>
+                <span className="text-lg font-bold text-slate-900 tracking-tight">TrustLens AI</span>
+                <span className="hidden sm:inline-block ml-2 text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-100">
+                  Verified
+                </span>
+              </div>
             </div>
 
-            {/* Center: Segmented Tab Switcher */}
-            <div className="hidden lg:flex bg-slate-100 dark:bg-slate-800/50 rounded-xl p-1" role="tablist" aria-label="Main navigation">
+            {/* Center: Pill Segmented Navigation */}
+            <div className="hidden lg:flex items-center gap-1 bg-slate-100/90 border border-slate-200/70 rounded-full p-1" role="tablist" aria-label="Main navigation">
               {TABS.map((tab) => (
                 <TabButton
                   key={tab.id}
@@ -97,13 +201,13 @@ function App() {
               ))}
             </div>
 
-            {/* Right: Actions */}
-            <div className="flex items-center gap-2">
-              {/* Mobile tab selector */}
+            {/* Right: User Profile, Reset & Sign Out */}
+            <div className="flex items-center gap-2.5">
+              {/* Mobile Tab Selector */}
               <select
                 value={activeTab}
                 onChange={(e) => setActiveTab(e.target.value)}
-                className="lg:hidden px-3 py-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent cursor-pointer appearance-none"
+                className="lg:hidden px-3 py-1.5 bg-slate-100 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-indigo-500 cursor-pointer"
                 aria-label="Select page"
               >
                 {TABS.map((tab) => (
@@ -111,68 +215,79 @@ function App() {
                 ))}
               </select>
 
-              {/* Dark mode toggle */}
+              {/* Subtle Reset Demo */}
               <button
-                onClick={() => setDarkMode(!darkMode)}
-                className="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-200"
-                aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+                onClick={handleResetDemo}
+                title="Reset demo data"
+                className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
               >
-                {darkMode ? (
-                  <Sun className="w-5 h-5" />
-                ) : (
-                  <Moon className="w-5 h-5" />
-                )}
-              </button>
-
-              {/* Reset Demo button */}
-              <button
-                onClick={() => {
-                  if (window.confirm('Reset demo data? This will clear all listings and uploads.')) {
-                    fetch('http://localhost:8000/api/admin/reset', { method: 'POST' })
-                      .then(() => window.location.reload())
-                      .catch(() => alert('Failed to reset demo'))
-                  }
-                }}
-                className="hidden sm:flex items-center gap-2 px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-all duration-200"
-              >
-                <RotateCcw className="w-4 h-4" />
+                <RotateCcw className="w-3.5 h-3.5" />
                 Reset Demo
               </button>
+
+              <div className="h-5 w-px bg-slate-200 hidden sm:block" />
+
+              {/* User Profile Pill */}
+              <div className="flex items-center gap-2.5 pl-1 pr-2 py-1 rounded-full bg-slate-100/80 border border-slate-200/80">
+                <div className="w-7 h-7 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">
+                  {user.avatarInitials || 'TL'}
+                </div>
+                <div className="hidden md:block text-left leading-tight">
+                  <p className="text-xs font-semibold text-slate-900">{user.name}</p>
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-indigo-600">
+                    {user.role}
+                  </p>
+                </div>
+                <button
+                  onClick={handleSignOut}
+                  title="Sign Out"
+                  className="p-1.5 rounded-full text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                  aria-label="Sign Out"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
           </div>
         </div>
       </nav>
 
-      {/* Page Header Banner */}
-      <header className="bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm border-b border-slate-200/50 dark:border-slate-800/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
-          <div className="flex items-center gap-4 animate-fade-in">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-indigo-500/25">
-              <CurrentIcon className="w-6 h-6 text-white" />
+      {/* Hero Header Banner */}
+      <header className="bg-white border-b border-slate-200/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 animate-fade-in">
+            <div className="flex items-center gap-4">
+              <div className="w-11 h-11 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center flex-shrink-0">
+                <CurrentIcon className="w-5 h-5 text-indigo-600" />
+              </div>
+              <div>
+                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                  {page.title}
+                </h1>
+                <p className="text-sm text-slate-500 mt-0.5">
+                  {page.subtitle}
+                </p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-2xl lg:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
-                {PAGE_CONFIG[activeTab].title}
-              </h1>
-              <p className="text-slate-600 dark:text-slate-400 mt-1 text-lg">
-                {PAGE_CONFIG[activeTab].subtitle}
-              </p>
-            </div>
+            <span className="self-start sm:self-auto text-xs font-semibold text-slate-600 bg-slate-100 border border-slate-200/80 px-3 py-1.5 rounded-full">
+              {page.badge}
+            </span>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {activeTab === 'seller' && <SellerUpload onAnalysisComplete={handleAnalysisComplete} />}
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {activeTab === 'seller' && <SellerUpload onAnalysisComplete={handleAnalysisComplete} defaultSellerId={user.sellerId} />}
         {activeTab === 'buyer' && <BuyerView initialListingId={selectedListingId} />}
         {activeTab === 'dispute' && <DisputeCenter />}
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-slate-200/50 dark:border-slate-800/50 py-6">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-sm text-slate-500 dark:text-slate-400">
-          TrustLens AI &mdash; Building trust in peer-to-peer commerce through AI verification
+      <footer className="border-t border-slate-200/80 bg-white py-5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+          <span>TrustLens AI — Fintech-Grade Condition & Authenticity Verification</span>
+          <span className="font-mono text-slate-400">Gemini 2.5 Flash Vision + Perceptual Hash</span>
         </div>
       </footer>
     </div>

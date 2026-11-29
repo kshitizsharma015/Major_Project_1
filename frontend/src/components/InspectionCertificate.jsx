@@ -1,6 +1,7 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import html2canvas from 'html2canvas'
 import jsPDF from 'jspdf'
+import { Loader2, Download } from 'lucide-react'
 
 
 const GRADE_CONFIG = {
@@ -25,11 +26,13 @@ const SEVERITY_CONFIG = {
 
 export default function InspectionCertificate({ listing, onClose }) {
   const certificateRef = useRef(null)
+  const [isGenerating, setIsGenerating] = useState(false)
 
   const handleDownloadPDF = async () => {
     const element = certificateRef.current
-    if (!element) return
+    if (!element || isGenerating) return
 
+    setIsGenerating(true)
     try {
       const canvas = await html2canvas(element, {
         scale: 2,
@@ -61,9 +64,16 @@ export default function InspectionCertificate({ listing, onClose }) {
 
       const fileName = `TrustLens-Certificate-${listing.listing_id}.pdf`
       pdf.save(fileName)
+      window.dispatchEvent(new CustomEvent('app-toast', {
+        detail: { message: `Downloaded ${fileName}`, type: 'success' }
+      }))
     } catch (err) {
       console.error('PDF generation error:', err)
-      alert('Failed to generate PDF certificate. Please try again.')
+      window.dispatchEvent(new CustomEvent('app-toast', {
+        detail: { message: 'Failed to generate PDF certificate', type: 'error' }
+      }))
+    } finally {
+      setIsGenerating(false)
     }
   }
 
@@ -95,9 +105,20 @@ export default function InspectionCertificate({ listing, onClose }) {
         <div className="flex items-center gap-3">
           <button
             onClick={handleDownloadPDF}
-            className="py-2 px-4 bg-indigo-600 text-white rounded-xl text-sm font-medium hover:bg-indigo-700 transition-all duration-200 flex items-center gap-2"
+            disabled={isGenerating}
+            className="py-2 px-4 bg-indigo-600 text-white rounded-xl text-sm font-medium hover:bg-indigo-700 disabled:opacity-60 transition-all duration-200 flex items-center gap-2 cursor-pointer"
           >
-            Download PDF
+            {isGenerating ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Generating PDF...
+              </>
+            ) : (
+              <>
+                <Download className="w-4 h-4" />
+                Download PDF
+              </>
+            )}
           </button>
           {onClose && (
             <button

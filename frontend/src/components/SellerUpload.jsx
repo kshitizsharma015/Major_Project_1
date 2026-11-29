@@ -1,61 +1,53 @@
 import { useState, useEffect } from 'react'
-import { Upload, Package, DollarSign, Users, ArrowRight, CheckCircle, Loader2, Truck, Shield, AlertTriangle, Eye, MessageSquare, Image as ImageIcon, X, RefreshCw } from 'lucide-react'
+import {
+  Upload, Package, DollarSign, ArrowRight, CheckCircle, Loader2,
+  Shield, AlertTriangle, Eye, MessageSquare, Image as ImageIcon,
+  X, RefreshCw, Layers, Ticket, Sparkles
+} from 'lucide-react'
 
 const PIPELINE_STEPS = [
-  { id: 'fraud', label: 'Fraud Check', icon: Shield, desc: 'Verifying authenticity & duplicates' },
-  { id: 'inspector', label: 'Visual Inspection', icon: Eye, desc: 'Detecting defects & severity' },
-  { id: 'pricing', label: 'Pricing & Trust', icon: DollarSign, desc: 'Calculating fair price & seller score' },
-  { id: 'concierge', label: 'Summary', icon: MessageSquare, desc: 'Generating buyer-friendly report' }
+  { id: 'fraud', label: 'Fraud & Proof-of-Possession', icon: Shield, desc: 'EXIF metadata, perceptual hash duplicate check & sticky-note verification' },
+  { id: 'consistency', label: 'Multi-Angle Consistency', icon: Layers, desc: 'Cross-checking Front, Back & Sides/Ports for color and model match' },
+  { id: 'inspector', label: 'Visual Inspector', icon: Eye, desc: 'Detecting scratches, cracks, dents & functional usability impact' },
+  { id: 'pricing', label: 'Pricing, Repair Matrix & Trust', icon: DollarSign, desc: 'Computing Grade A–C valuation, repair cost range & seller trust score' },
+  { id: 'concierge', label: 'Concierge Summary', icon: MessageSquare, desc: 'Generating plain-English buyer report & SHA-256 verification seal' }
 ]
 
 const ANGLE_CONFIG = {
-  front: { label: 'Front View', icon: Eye, desc: 'Main product view from the front' },
-  back: { label: 'Back View', icon: ImageIcon, desc: 'Product view from the back' },
-  sides_ports: { label: 'Sides / Ports', icon: Truck, desc: 'Side angles and port details' }
+  front: { label: 'Front View', icon: Eye, desc: 'Primary face & screen condition', requiredHint: 'Recommended' },
+  back: { label: 'Back View', icon: ImageIcon, desc: 'Rear housing & camera lenses', requiredHint: 'Optional' },
+  sides_ports: { label: 'Sides / Ports', icon: Layers, desc: 'Edges, buttons & charging ports', requiredHint: 'Optional' }
 }
 
 const SEVERITY_BADGES = {
-  'None / Like New': { class: 'badge-verified', label: 'Like New', icon: CheckCircle },
-  'Minor Cosmetic': { class: 'badge-cosmetic', label: 'Minor', icon: AlertTriangle },
-  'Moderate Damage': { class: 'badge-cosmetic', label: 'Moderate', icon: AlertTriangle },
-  'Functional Risk': { class: 'badge-risk', label: 'Risk', icon: AlertTriangle },
+  'None / Like New': { class: 'bg-emerald-50 text-emerald-700 border-emerald-200', label: 'Like New', icon: CheckCircle },
+  'Minor Cosmetic': { class: 'bg-amber-50 text-amber-700 border-amber-200', label: 'Minor Cosmetic', icon: AlertTriangle },
+  'Moderate Damage': { class: 'bg-amber-50 text-amber-700 border-amber-200', label: 'Moderate Damage', icon: AlertTriangle },
+  'Functional Risk': { class: 'bg-rose-50 text-rose-700 border-rose-200', label: 'Functional Risk', icon: AlertTriangle },
 }
 
 const FRAUD_BADGES = {
-  'Authentic': { class: 'badge-authentic', label: 'Authentic', icon: CheckCircle },
-  'Suspicious': { class: 'badge-suspicious', label: 'Suspicious', icon: AlertTriangle },
-  'Flagged Duplicate': { class: 'badge-flagged', label: 'Flagged', icon: AlertTriangle },
+  'Authentic': { class: 'bg-emerald-50 text-emerald-700 border-emerald-200', label: 'Authentic', icon: CheckCircle },
+  'Suspicious': { class: 'bg-amber-50 text-amber-700 border-amber-200', label: 'Suspicious', icon: AlertTriangle },
+  'Flagged Duplicate': { class: 'bg-rose-50 text-rose-700 border-rose-200', label: 'Flagged Duplicate', icon: AlertTriangle },
 }
 
 const GRADE_BADGES = {
-  'A': { class: 'badge-grade-a', label: 'Grade A', desc: 'Excellent' },
-  'B': { class: 'badge-grade-b', label: 'Grade B', desc: 'Good' },
-  'C': { class: 'badge-grade-c', label: 'Grade C', desc: 'Fair' },
-  'D': { class: 'badge-grade-d', label: 'Grade D', desc: 'Poor' },
+  'A': { class: 'bg-emerald-50 text-emerald-700 border-emerald-200', label: 'Grade A', desc: 'Excellent' },
+  'B': { class: 'bg-amber-50 text-amber-700 border-amber-200', label: 'Grade B', desc: 'Good' },
+  'C': { class: 'bg-rose-50 text-rose-700 border-rose-200', label: 'Grade C', desc: 'Fair' },
 }
 
-export default function SellerUpload({ onAnalysisComplete }) {
+export default function SellerUpload({ onAnalysisComplete, defaultSellerId }) {
   const [formData, setFormData] = useState({
     product_name: '',
     category: 'Electronics',
     base_price: '',
-    seller_id: 'seller_1'
+    seller_id: defaultSellerId || 'seller_1'
   })
-  const [images, setImages] = useState({
-    front: null,
-    back: null,
-    sides_ports: null
-  })
-  const [previews, setPreviews] = useState({
-    front: null,
-    back: null,
-    sides_ports: null
-  })
-  const [dragActive, setDragActive] = useState({
-    front: false,
-    back: false,
-    sides_ports: false
-  })
+  const [images, setImages] = useState({ front: null, back: null, sides_ports: null })
+  const [previews, setPreviews] = useState({ front: null, back: null, sides_ports: null })
+  const [dragActive, setDragActive] = useState({ front: false, back: false, sides_ports: false })
   const [sellers, setSellers] = useState([])
   const [sessionCode, setSessionCode] = useState(null)
   const [sessionCodeError, setSessionCodeError] = useState(null)
@@ -81,14 +73,8 @@ export default function SellerUpload({ onAnalysisComplete }) {
       ]))
   }, [])
 
-  useEffect(() => {
-    fetch('http://localhost:8000/api/session-code')
-      .then(r => r.json())
-      .then(data => setSessionCode(data.session_code))
-      .catch(err => setSessionCodeError(err.message))
-  }, [])
-
-  const regenerateSessionCode = () => {
+  const fetchSessionCode = () => {
+    setSessionCodeError(null)
     fetch('http://localhost:8000/api/session-code')
       .then(r => r.json())
       .then(data => setSessionCode(data.session_code))
@@ -96,36 +82,35 @@ export default function SellerUpload({ onAnalysisComplete }) {
   }
 
   useEffect(() => {
+    fetchSessionCode()
+  }, [])
+
+  useEffect(() => {
     if (!isAnalyzing) return
     const interval = setInterval(() => {
-      setCurrentStep(prev => {
-        if (prev >= PIPELINE_STEPS.length - 1) {
-          clearInterval(interval)
-          return prev
-        }
-        return prev + 1
-      })
-    }, 2500)
+      setCurrentStep(prev => (prev >= PIPELINE_STEPS.length - 1 ? prev : prev + 1))
+    }, 1800)
     return () => clearInterval(interval)
   }, [isAnalyzing])
 
   const handleDrag = (angle, e) => {
     e.preventDefault()
     e.stopPropagation()
-    if (e.type === 'dragenter' || e.type === 'dragover') setDragActive(prev => ({ ...prev, [angle]: true }))
-    else setDragActive(prev => ({ ...prev, [angle]: false }))
+    if (e.type === 'dragenter' || e.type === 'dragover') {
+      setDragActive(prev => ({ ...prev, [angle]: true }))
+    } else {
+      setDragActive(prev => ({ ...prev, [angle]: false }))
+    }
   }
 
   const handleDrop = (angle, e) => {
     e.preventDefault()
     e.stopPropagation()
     setDragActive(prev => ({ ...prev, [angle]: false }))
-    if (e.dataTransfer.files[0]) {
-      const file = e.dataTransfer.files[0]
-      if (file.type.startsWith('image/')) {
-        setImages(prev => ({ ...prev, [angle]: file }))
-        setPreviews(prev => ({ ...prev, [angle]: URL.createObjectURL(file) }))
-      }
+    const file = e.dataTransfer.files[0]
+    if (file && file.type.startsWith('image/')) {
+      setImages(prev => ({ ...prev, [angle]: file }))
+      setPreviews(prev => ({ ...prev, [angle]: URL.createObjectURL(file) }))
     }
   }
 
@@ -142,9 +127,7 @@ export default function SellerUpload({ onAnalysisComplete }) {
     setPreviews(prev => ({ ...prev, [angle]: null }))
   }
 
-  const hasAnyImage = () => {
-    return images.front || images.back || images.sides_ports
-  }
+  const hasAnyImage = () => Boolean(images.front || images.back || images.sides_ports)
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -185,12 +168,18 @@ export default function SellerUpload({ onAnalysisComplete }) {
       const data = await resp.json()
       if (!resp.ok) throw new Error(data.detail || 'Analysis failed')
 
+      setCurrentStep(PIPELINE_STEPS.length - 1)
       setResult(data.listing)
       setIsAnalyzing(false)
-      setCurrentStep(PIPELINE_STEPS.length - 1)
+      window.dispatchEvent(new CustomEvent('app-toast', {
+        detail: { message: 'AI verification complete!', type: 'success' }
+      }))
     } catch (err) {
       setIsAnalyzing(false)
       setError(err.message)
+      window.dispatchEvent(new CustomEvent('app-toast', {
+        detail: { message: err.message, type: 'error' }
+      }))
     }
   }
 
@@ -199,387 +188,406 @@ export default function SellerUpload({ onAnalysisComplete }) {
     setFormData(prev => ({ ...prev, [name]: value }))
   }
 
-  // Result display
   if (result) {
     const severity = result.inspection?.severity || 'Unknown'
     const fraudStatus = result.fraud_analysis?.fraud_status || 'Unknown'
     const grade = result.refurbished_grade?.grade || 'B'
     const pricing = result.pricing_trust?.fair_price_range
-    const seller = result.pricing_trust?.seller_trust
 
-    const severityBadge = SEVERITY_BADGES[severity] || { class: 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200', label: severity, icon: AlertTriangle }
-    const fraudBadge = FRAUD_BADGES[fraudStatus] || { class: 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200', label: fraudStatus, icon: AlertTriangle }
-    const gradeBadge = GRADE_BADGES[grade] || { class: 'badge-grade-b', label: `Grade ${grade}`, desc: 'Good' }
+    const severityBadge = SEVERITY_BADGES[severity] || { class: 'bg-slate-100 text-slate-800 border-slate-200', label: severity, icon: AlertTriangle }
+    const fraudBadge = FRAUD_BADGES[fraudStatus] || { class: 'bg-slate-100 text-slate-800 border-slate-200', label: fraudStatus, icon: AlertTriangle }
+    const gradeBadge = GRADE_BADGES[grade] || { class: 'bg-amber-50 text-amber-700 border-amber-200', label: `Grade ${grade}`, desc: 'Good' }
 
     const SeverityIcon = severityBadge.icon
     const FraudIcon = fraudBadge.icon
 
     return (
-      <div className="animate-slide-up">
-        <div className="max-w-3xl mx-auto space-y-6">
-          {/* Success Header */}
-          <div className="text-center py-8">
-            <div className="w-16 h-16 rounded-2xl bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center mx-auto mb-4">
-              <CheckCircle className="w-8 h-8 text-emerald-600 dark:text-emerald-400" />
-            </div>
-            <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Listing Created Successfully</h2>
-            <p className="text-slate-600 dark:text-slate-400">Your product has been verified and is ready for buyers</p>
+      <div className="max-w-3xl mx-auto space-y-6 animate-slide-up">
+        <div className="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-8 text-center">
+          <div className="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center mx-auto mb-4">
+            <CheckCircle className="w-7 h-7 text-emerald-600" />
           </div>
+          <h2 className="text-2xl font-bold text-slate-900">Listing Verified & Published</h2>
+          <p className="text-sm text-slate-500 mt-1">
+            All 5 AI agents completed inspection. Certificate ID:{' '}
+            <span className="font-mono font-semibold text-slate-700">{result.listing_id}</span>
+          </p>
+        </div>
 
-          {/* Key Results Cards */}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 p-5 card-hover">
-              <div className="flex items-center gap-3">
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${severityBadge.class}`}>
-                  <SeverityIcon className="w-5 h-5" />
-                </div>
-                <div>
-                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Condition</p>
-                  <p className="font-semibold text-slate-900 dark:text-white">{severityBadge.label}</p>
-                </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+            <div className="flex items-center gap-3">
+              <div className={`w-10 h-10 rounded-xl border flex items-center justify-center ${severityBadge.class}`}>
+                <SeverityIcon className="w-5 h-5" />
               </div>
-            </div>
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 p-5 card-hover">
-              <div className="flex items-center gap-3">
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${fraudBadge.class}`}>
-                  <FraudIcon className="w-5 h-5" />
-                </div>
-                <div>
-                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Authenticity</p>
-                  <p className="font-semibold text-slate-900 dark:text-white">{fraudBadge.label}</p>
-                </div>
-              </div>
-            </div>
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 p-5 card-hover">
-              <div className="flex items-center gap-3">
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${gradeBadge.class}`}>
-                  <span className="font-bold text-sm">{grade}</span>
-                </div>
-                <div>
-                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Refurbished Grade</p>
-                  <p className="font-semibold text-slate-900 dark:text-white">{gradeBadge.label}</p>
-                </div>
-              </div>
-            </div>
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 p-5 card-hover">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center">
-                  <DollarSign className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-                </div>
-                <div>
-                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Fair Price</p>
-                  <p className="font-semibold text-slate-900 dark:text-white">${pricing?.recommended_price?.toFixed(2) || 'N/A'}</p>
-                </div>
+              <div>
+                <p className="text-xs font-medium text-slate-500">Condition</p>
+                <p className="font-semibold text-slate-900 text-sm">{severityBadge.label}</p>
               </div>
             </div>
           </div>
 
-          {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <button
-              onClick={() => {
-                setResult(null)
-                setImages({ front: null, back: null, sides_ports: null })
-                setPreviews({ front: null, back: null, sides_ports: null })
-                setFormData({ product_name: '', category: 'Electronics', base_price: '', seller_id: 'seller_1' })
-                setCurrentStep(0)
-              }}
-              className="w-full sm:w-auto px-6 py-3 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-700 transition-all duration-200 shadow-lg shadow-indigo-500/25"
-            >
-              <Package className="w-4 h-4 inline mr-2" />
-              Create Another Listing
-            </button>
-            <button
-              onClick={() => onAnalysisComplete?.(result.listing_id)}
-              className="w-full sm:w-auto px-6 py-3 bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 rounded-xl font-medium hover:bg-slate-50 dark:hover:bg-slate-700 transition-all duration-200"
-            >
-              <ArrowRight className="w-4 h-4 inline mr-2" />
-              View in Buyer View
-            </button>
+          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+            <div className="flex items-center gap-3">
+              <div className={`w-10 h-10 rounded-xl border flex items-center justify-center ${fraudBadge.class}`}>
+                <FraudIcon className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-xs font-medium text-slate-500">Authenticity</p>
+                <p className="font-semibold text-slate-900 text-sm">{fraudBadge.label}</p>
+              </div>
+            </div>
           </div>
+
+          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+            <div className="flex items-center gap-3">
+              <div className={`w-10 h-10 rounded-xl border flex items-center justify-center font-bold ${gradeBadge.class}`}>
+                {grade}
+              </div>
+              <div>
+                <p className="text-xs font-medium text-slate-500">Refurbished Tier</p>
+                <p className="font-semibold text-slate-900 text-sm">{gradeBadge.label}</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center">
+                <DollarSign className="w-5 h-5 text-indigo-600" />
+              </div>
+              <div>
+                <p className="text-xs font-medium text-slate-500">Fair Price</p>
+                <p className="font-semibold text-slate-900 text-sm">${pricing?.recommended_price?.toFixed(2) || 'N/A'}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+          <button
+            onClick={() => {
+              setResult(null)
+              setImages({ front: null, back: null, sides_ports: null })
+              setPreviews({ front: null, back: null, sides_ports: null })
+              setFormData({ product_name: '', category: 'Electronics', base_price: '', seller_id: defaultSellerId || 'seller_1' })
+              setCurrentStep(0)
+              fetchSessionCode()
+            }}
+            className="px-6 py-3 bg-white text-slate-800 border border-slate-200 rounded-xl font-semibold text-sm hover:bg-slate-50 transition-all cursor-pointer flex items-center justify-center gap-2"
+          >
+            <Package className="w-4 h-4" />
+            Verify Another Listing
+          </button>
+          <button
+            onClick={() => onAnalysisComplete?.(result.listing_id)}
+            className="px-6 py-3 bg-indigo-600 text-white rounded-xl font-semibold text-sm hover:bg-indigo-700 transition-all shadow-sm cursor-pointer flex items-center justify-center gap-2"
+          >
+            View in Buyer Marketplace
+            <ArrowRight className="w-4 h-4" />
+          </button>
         </div>
       </div>
     )
   }
 
-  // Loading skeleton for sellers
   if (sellers.length === 0 && !isAnalyzing) {
     return (
-      <div className="max-w-3xl mx-auto space-y-6 animate-fade-in">
+      <div className="max-w-3xl mx-auto space-y-6">
         {[1, 2, 3].map(i => (
-          <div key={i} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 p-6">
+          <div key={i} className="bg-white rounded-2xl border border-slate-200/80 p-6">
             <div className="skeleton h-4 w-1/4 rounded mb-4" />
             <div className="skeleton h-4 w-full rounded" />
-            <div className="skeleton h-4 w-full rounded mt-2" />
+            <div className="skeleton h-4 w-2/3 rounded mt-2" />
           </div>
         ))}
       </div>
     )
   }
 
-  // Pre-compute step styles
-  const stepStyles = PIPELINE_STEPS.map((_, idx) => {
-    if (idx < currentStep) return 'flex items-center justify-center w-12 h-12 rounded-xl transition-all bg-indigo-600 text-white shadow-lg shadow-indigo-500/25'
-    if (idx === currentStep) return 'flex items-center justify-center w-12 h-12 rounded-xl transition-all bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 animate-pulse-soft ring-4 ring-indigo-500/20'
-    return 'flex items-center justify-center w-12 h-12 rounded-xl transition-all bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500'
-  })
-
-  const stepLabelStyles = PIPELINE_STEPS.map((_, idx) => {
-    return 'mt-2 text-xs font-medium text-center w-28 ' + (idx <= currentStep ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400')
-  })
-
-  const connectorStyles = PIPELINE_STEPS.map((_, idx) => {
-    return 'absolute top-6 left-1/2 w-full h-0.5 -ml-1/2 ' + (idx < currentStep ? 'bg-indigo-600' : 'bg-slate-200 dark:bg-slate-700')
-  })
-
   return (
-    <div className="animate-fade-in">
-      <div className="max-w-3xl mx-auto space-y-6">
-        {/* Session Code Callout */}
-        <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200/50 dark:border-amber-800/50 rounded-2xl p-6">
+    <div className="max-w-4xl mx-auto space-y-6 animate-fade-in">
+      {/* Ticket-Style Proof-of-Possession Session Code Banner */}
+      <div className="relative bg-white border border-slate-200/80 shadow-sm rounded-2xl overflow-hidden">
+        <div className="h-1.5 bg-gradient-to-r from-indigo-600 via-cyan-500 to-emerald-500" />
+        <div className="p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
           <div className="flex items-start gap-4">
-            <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center flex-shrink-0">
-              <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+            <div className="w-11 h-11 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center flex-shrink-0">
+              <Ticket className="w-5 h-5 text-amber-600" />
             </div>
-            <div className="flex-1">
-              <h3 className="font-bold text-amber-900 dark:text-amber-200 mb-1">Physical Ownership Verification</h3>
-              <p className="text-amber-700 dark:text-amber-300 text-sm mb-3">
-                Write this code on a sticky note next to your item to prove physical ownership:
-              </p>
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="font-mono font-bold text-2xl lg:text-3xl bg-white dark:bg-slate-800 px-4 py-2 rounded-xl border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-100 tracking-widest select-all">
-                  {sessionCode}
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="font-bold text-slate-900">Proof-of-Possession Ticket</h3>
+                <span className="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                  Sticky-Note Check
                 </span>
-                <button
-                  onClick={regenerateSessionCode}
-                  disabled={isAnalyzing}
-                  className="px-4 py-2 text-sm font-medium bg-amber-600 text-white rounded-xl hover:bg-amber-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 flex items-center gap-2"
-                >
-                  <RefreshCw className="w-4 h-4" />
-                  Regenerate
-                </button>
               </div>
+              <p className="text-sm text-slate-500 mt-1 max-w-lg">
+                Write this 4-character session code on a sticky note next to your item before taking the photo to prove physical ownership.
+              </p>
               {sessionCodeError && (
-                <p className="text-xs text-amber-500 dark:text-amber-400 mt-2">{sessionCodeError}</p>
+                <p className="text-xs text-rose-600 mt-1.5">{sessionCodeError}</p>
               )}
             </div>
+          </div>
+
+          <div className="flex items-center gap-3 md:border-l md:border-dashed md:border-slate-200 md:pl-6">
+            <div className="px-5 py-2.5 rounded-xl bg-slate-900 text-white font-mono font-bold text-2xl tracking-[0.25em] select-all shadow-sm">
+              {sessionCode || '----'}
+            </div>
+            <button
+              type="button"
+              onClick={fetchSessionCode}
+              disabled={isAnalyzing}
+              className="px-3.5 py-2.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl border border-slate-200 disabled:opacity-50 transition-colors flex items-center gap-1.5 cursor-pointer"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              Regenerate
+            </button>
           </div>
         </div>
+      </div>
 
-        {/* Pipeline Progress */}
-        {isAnalyzing && (
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 p-6">
-            <h3 className="font-semibold text-slate-900 dark:text-white mb-6 flex items-center gap-2">
+      {/* Animated Vertical AI Agent Pipeline Stepper */}
+      {isAnalyzing && (
+        <div className="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-6 sm:p-8 animate-slide-up">
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center gap-2.5">
               <Loader2 className="w-5 h-5 animate-spin text-indigo-600" />
-              AI Agent Pipeline Progress
-            </h3>
-            <div className="flex items-center justify-between relative">
-              <div className="absolute top-6 left-12 right-12 h-0.5 bg-slate-200 dark:bg-slate-700" />
-              {PIPELINE_STEPS.map((step, idx) => (
-                <div key={step.id} className="flex flex-col items-center relative z-10">
-                  <div className={stepStyles[idx]}>
-                    {idx < currentStep ? (
-                      <CheckCircle className="w-6 h-6" />
+              <h3 className="font-bold text-slate-900">Running 5-Agent Verification Pipeline</h3>
+            </div>
+            <span className="text-xs font-mono font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">
+              Step {currentStep + 1} / {PIPELINE_STEPS.length}
+            </span>
+          </div>
+
+          <div className="space-y-4">
+            {PIPELINE_STEPS.map((step, idx) => {
+              const Icon = step.icon
+              const isDone = idx < currentStep
+              const isActive = idx === currentStep
+              return (
+                <div key={step.id} className="flex items-start gap-4 relative">
+                  {idx < PIPELINE_STEPS.length - 1 && (
+                    <div
+                      className={`absolute left-5 top-10 w-0.5 h-6 transition-colors ${
+                        isDone ? 'bg-emerald-500' : 'bg-slate-200'
+                      }`}
+                    />
+                  )}
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 border transition-all ${
+                    isDone
+                      ? 'bg-emerald-50 border-emerald-200 text-emerald-600'
+                      : isActive
+                        ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm ring-4 ring-indigo-100'
+                        : 'bg-slate-50 border-slate-200 text-slate-400'
+                  }`}>
+                    {isDone ? (
+                      <CheckCircle className="w-5 h-5" />
+                    ) : isActive ? (
+                      <Loader2 className="w-5 h-5 animate-spin" />
                     ) : (
-                      <step.icon className="w-6 h-6" />
+                      <Icon className="w-5 h-5" />
                     )}
                   </div>
-                  <span className={stepLabelStyles[idx]}>
-                    {step.label}
-                  </span>
-                  {idx < PIPELINE_STEPS.length - 1 && (
-                    <div className={connectorStyles[idx]} />
-                  )}
-                </div>
-              ))}
-            </div>
-            <p className="mt-6 text-sm text-center text-slate-600 dark:text-slate-400">
-              {PIPELINE_STEPS[currentStep]?.desc || 'Processing...'}
-            </p>
-          </div>
-        )}
-
-        {!isAnalyzing && (
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Product Images */}
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 p-6">
-              <div className="flex items-center justify-between mb-6">
-                <h3 className="font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                  <Upload className="w-5 h-5 text-indigo-600" />
-                  Product Images (Multi-Angle)
-                </h3>
-                <span className="text-xs text-slate-500 dark:text-slate-400">
-                  {Object.values(images).filter(Boolean).length}/3 uploaded
-                </span>
-              </div>
-              <p className="text-sm text-slate-600 dark:text-slate-400 mb-6">
-                Upload at least one image. Add back and sides/ports views for multi-angle consistency check.
-              </p>
-              <div className="grid gap-4 md:grid-cols-3">
-                {Object.keys(ANGLE_CONFIG).map((angle) => {
-                  const config = ANGLE_CONFIG[angle]
-                  const isActive = dragActive[angle]
-                  const preview = previews[angle]
-                  const imageFile = images[angle]
-
-                  const dropzoneStyle = `
-                    border-2 border-dashed rounded-2xl p-6 text-center transition-all duration-200 cursor-pointer relative overflow-hidden
-                    ${isActive 
-                      ? 'border-indigo-400 bg-indigo-50 dark:bg-indigo-900/20' 
-                      : 'border-slate-300 dark:border-slate-600 hover:border-indigo-400'}
-                  `
-
-                  return (
-                    <div key={angle} className="space-y-3">
-                      <label className="text-sm font-medium text-slate-700 dark:text-slate-300">{config.label}</label>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">{config.desc}</p>
-                      <div
-                        className={dropzoneStyle}
-                        onDragEnter={(e) => handleDrag(angle, e)}
-                        onDragLeave={(e) => handleDrag(angle, e)}
-                        onDragOver={(e) => handleDrag(angle, e)}
-                        onDrop={(e) => handleDrop(angle, e)}
-                      >
-                        <input
-                          type="file"
-                          accept="image/*"
-                          onChange={(e) => handleFileChange(angle, e)}
-                          className="hidden"
-                          id={`image-upload-${angle}`}
-                          disabled={isAnalyzing}
-                        />
-                        {preview ? (
-                          <div className="relative max-w-xs mx-auto">
-                            <img
-                              src={preview}
-                              alt={config.label}
-                              className="rounded-xl shadow-lg max-h-48 object-cover w-full"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => removeImage(angle)}
-                              className="absolute top-2 right-2 p-1.5 bg-rose-500 text-white rounded-full hover:bg-rose-600 transition-colors"
-                              aria-label={`Remove ${config.label}`}
-                            >
-                              <X className="w-4 h-4" />
-                            </button>
-                          </div>
+                  <div className="flex-1 pt-0.5">
+                    <div className="flex items-center justify-between">
+                      <p className={`text-sm font-semibold ${
+                        isDone ? 'text-emerald-700' : isActive ? 'text-indigo-700' : 'text-slate-400'
+                      }`}>
+                        {step.label}
+                      </p>
+                      <span className="text-[11px] font-medium">
+                        {isDone ? (
+                          <span className="text-emerald-600">Completed</span>
+                        ) : isActive ? (
+                          <span className="text-indigo-600">Analyzing...</span>
                         ) : (
-                          <>
-                            <config.icon className="mx-auto h-10 w-10 text-slate-400 dark:text-slate-500 mb-3" />
-                            <p className="text-slate-600 dark:text-slate-400 mb-1">Drag & drop image here</p>
-                            <p className="text-xs text-slate-400 dark:text-slate-500 mb-3">or</p>
-                            <button
-                              type="button"
-                              onClick={() => document.getElementById(`image-upload-${angle}`).click()}
-                              className="px-4 py-2 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition-colors text-sm font-medium"
-                            >
-                              Choose File
-                            </button>
-                          </>
+                          <span className="text-slate-400">Queued</span>
                         )}
-                      </div>
+                      </span>
                     </div>
-                  )
-                })}
-              </div>
-            </div>
+                    <p className="text-xs text-slate-500 mt-0.5">{step.desc}</p>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
 
-            {/* Product Details */}
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 p-6 space-y-6">
-              <h3 className="font-semibold text-slate-900 dark:text-white flex items-center gap-2">
-                <Package className="w-5 h-5 text-indigo-600" />
-                Product Details
+      {/* Upload Form */}
+      {!isAnalyzing && (
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Multi-Angle Dropzones */}
+          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
+            <div className="flex items-center justify-between mb-1">
+              <h3 className="font-bold text-slate-900 flex items-center gap-2">
+                <Upload className="w-4 h-4 text-indigo-600" />
+                Multi-Angle Product Photos
               </h3>
-              <div className="grid gap-4 md:grid-cols-2">
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Product Name *</label>
-                  <input
-                    type="text"
-                    name="product_name"
-                    value={formData.product_name}
-                    onChange={handleChange}
-                    placeholder="e.g., iPhone 14 Pro Max 256GB"
-                    className="w-full px-4 py-3 border border-slate-300 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-colors"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Category</label>
-                  <select
-                    name="category"
-                    value={formData.category}
-                    onChange={handleChange}
-                    className="w-full px-4 py-3 border border-slate-300 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-colors"
-                  >
-                    <option value="Electronics">Electronics</option>
-                    <option value="Fashion">Fashion</option>
-                    <option value="Home & Garden">Home & Garden</option>
-                    <option value="Sports">Sports</option>
-                    <option value="Other">Other</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Original Price ($) *</label>
-                  <input
-                    type="number"
-                    name="base_price"
-                    value={formData.base_price}
-                    onChange={handleChange}
-                    placeholder="1000.00"
-                    step="0.01"
-                    min="0.01"
-                    className="w-full px-4 py-3 border border-slate-300 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-colors"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Seller *</label>
-                  <select
-                    name="seller_id"
-                    value={formData.seller_id}
-                    onChange={handleChange}
-                    className="w-full px-4 py-3 border border-slate-300 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-colors"
-                  >
-                    {sellers.map(s => (
-                      <option key={s.seller_id} value={s.seller_id}>
-                        {s.name} (Trust: {s.trust_score}/100)
-                      </option>
-                    ))}
-                  </select>
-                </div>
+              <span className="text-xs font-mono font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full">
+                {Object.values(images).filter(Boolean).length} / 3 uploaded
+              </span>
+            </div>
+            <p className="text-sm text-slate-500 mb-5">
+              Upload at least one photo. Adding Back and Sides/Ports enables full cross-angle consistency verification.
+            </p>
+
+            <div className="grid gap-4 md:grid-cols-3">
+              {Object.keys(ANGLE_CONFIG).map((angle) => {
+                const config = ANGLE_CONFIG[angle]
+                const isActive = dragActive[angle]
+                const preview = previews[angle]
+                const AngleIcon = config.icon
+
+                return (
+                  <div key={angle} className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <label className="text-sm font-semibold text-slate-800">{config.label}</label>
+                      <span className="text-[11px] font-medium text-slate-400">{config.requiredHint}</span>
+                    </div>
+                    <div
+                      className={`group border-2 border-dashed rounded-2xl p-5 text-center transition-all duration-200 cursor-pointer relative min-h-[210px] flex flex-col items-center justify-center ${
+                        isActive
+                          ? 'border-indigo-500 bg-indigo-50/70 scale-[1.01]'
+                          : 'border-slate-200 hover:border-indigo-400 hover:bg-slate-50/80'
+                      }`}
+                      onDragEnter={(e) => handleDrag(angle, e)}
+                      onDragLeave={(e) => handleDrag(angle, e)}
+                      onDragOver={(e) => handleDrag(angle, e)}
+                      onDrop={(e) => handleDrop(angle, e)}
+                      onClick={() => !preview && document.getElementById(`image-upload-${angle}`).click()}
+                    >
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => handleFileChange(angle, e)}
+                        className="hidden"
+                        id={`image-upload-${angle}`}
+                        disabled={isAnalyzing}
+                      />
+                      {preview ? (
+                        <div className="relative w-full">
+                          <img
+                            src={preview}
+                            alt={config.label}
+                            className="rounded-xl shadow-sm h-44 object-cover w-full"
+                          />
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              removeImage(angle)
+                            }}
+                            className="absolute top-2 right-2 p-1.5 bg-slate-900/80 text-white rounded-full hover:bg-rose-600 transition-colors cursor-pointer"
+                            aria-label={`Remove ${config.label}`}
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="w-11 h-11 rounded-xl bg-slate-100 group-hover:bg-indigo-50 flex items-center justify-center mb-3 transition-colors">
+                            <AngleIcon className="h-5 w-5 text-slate-400 group-hover:text-indigo-600 transition-colors" />
+                          </div>
+                          <p className="text-xs font-semibold text-slate-700">{config.desc}</p>
+                          <p className="text-[11px] text-slate-400 mt-1 mb-3">Drag & drop or click</p>
+                          <span className="px-3 py-1.5 bg-white border border-slate-200 text-slate-700 rounded-lg text-xs font-semibold group-hover:border-indigo-300 group-hover:text-indigo-600 transition-colors">
+                            Choose File
+                          </span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+
+          {/* Product Details */}
+          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 space-y-5">
+            <h3 className="font-bold text-slate-900 flex items-center gap-2">
+              <Package className="w-4 h-4 text-indigo-600" />
+              Listing Metadata
+            </h3>
+            <div className="grid gap-4 md:grid-cols-2">
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Product Name *</label>
+                <input
+                  type="text"
+                  name="product_name"
+                  value={formData.product_name}
+                  onChange={handleChange}
+                  placeholder="e.g., iPhone 14 Pro Max 256GB"
+                  className="w-full px-4 py-2.5 border border-slate-200 rounded-xl bg-slate-50/50 text-slate-900 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Category</label>
+                <select
+                  name="category"
+                  value={formData.category}
+                  onChange={handleChange}
+                  className="w-full px-4 py-2.5 border border-slate-200 rounded-xl bg-slate-50/50 text-slate-900 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                >
+                  <option value="Electronics">Electronics</option>
+                  <option value="Fashion">Fashion</option>
+                  <option value="Home & Garden">Home & Garden</option>
+                  <option value="Sports">Sports</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Original Retail Price ($) *</label>
+                <input
+                  type="number"
+                  name="base_price"
+                  value={formData.base_price}
+                  onChange={handleChange}
+                  placeholder="1000.00"
+                  step="0.01"
+                  min="0.01"
+                  className="w-full px-4 py-2.5 border border-slate-200 rounded-xl bg-slate-50/50 text-slate-900 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Seller Account *</label>
+                <select
+                  name="seller_id"
+                  value={formData.seller_id}
+                  onChange={handleChange}
+                  className="w-full px-4 py-2.5 border border-slate-200 rounded-xl bg-slate-50/50 text-slate-900 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                >
+                  {sellers.map(s => (
+                    <option key={s.seller_id} value={s.seller_id}>
+                      {s.name} (Trust: {s.trust_score}/100)
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
+          </div>
 
-            {/* Error Display */}
-            {error && (
-              <div className="bg-rose-50 dark:bg-rose-900/20 border border-rose-200/50 dark:border-rose-800/50 rounded-xl p-4 text-rose-700 dark:text-rose-300 flex items-center gap-3 animate-fade-in">
-                <AlertTriangle className="w-5 h-5 flex-shrink-0" />
-                <span>{error}</span>
-              </div>
-            )}
+          {error && (
+            <div className="bg-rose-50 border border-rose-200 rounded-xl p-4 text-rose-700 text-sm flex items-center gap-3 animate-fade-in">
+              <AlertTriangle className="w-4 h-4 flex-shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
 
-            {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={isAnalyzing || !hasAnyImage()}
-              className="w-full py-4 px-6 bg-indigo-600 text-white rounded-xl font-medium hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2"
-            >
-              {isAnalyzing ? (
-                <>
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                  Analyzing with AI...
-                </>
-              ) : (
-                <>
-                  <Shield className="w-5 h-5" />
-                  Submit for AI Verification
-                </>
-              )}
-            </button>
-          </form>
-        )}
-      </div>
+          <button
+            type="submit"
+            disabled={isAnalyzing || !hasAnyImage()}
+            className="w-full py-3.5 px-6 bg-indigo-600 text-white rounded-xl font-semibold text-sm hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <Sparkles className="w-4 h-4" />
+            Run 5-Agent AI Verification
+          </button>
+        </form>
+      )}
     </div>
   )
 }
