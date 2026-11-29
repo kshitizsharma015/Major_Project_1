@@ -1,0 +1,99 @@
+{
+  "defect_costs": {
+    "scratch": {
+      "min_cost": 20,
+      "max_cost": 80,
+      "impact": "Cosmetic Only",
+      "description": "Minor surface scratch"
+    },
+    "dent": {
+      "min_cost": 50,
+      "max_cost": 150,
+      "impact": "Cosmetic Only",
+      "description": "Body dent without functional damage"
+    },
+    "screen crack": {
+      "min_cost": 150,
+      "max_cost": 350,
+      "impact": "Critical Functional Risk",
+      "description": "Cracked or shattered screen"
+    },
+    "discoloration": {
+      "min_cost": 30,
+      "max_cost": 100,
+      "impact": "Cosmetic Only",
+      "description": "Screen or body discoloration"
+    },
+    "missing button": {
+      "min_cost": 40,
+      "max_cost": 120,
+      "impact": "Moderate Impact",
+      "description": "Missing physical button"
+    },
+    "cable fray": {
+      "min_cost": 25,
+      "max_cost": 60,
+      "impact": "Cosmetic Only",
+      "description": "Frayed cable or port cover"
+    },
+    "stain": {
+      "min_cost": 15,
+      "max_cost": 50,
+      "impact": "Cosmetic Only",
+      "description": "Surface stain or mark"
+    },
+    "corrosion": {
+      "min_cost": 100,
+      "max_cost": 300,
+      "impact": "Critical Functional Risk",
+      "description": "Liquid damage or corrosion"
+    },
+    "body_dent": {
+      "min_cost": 60,
+      "max_cost": 200,
+      "impact": "Moderate Impact",
+      "description": "Significant body dent"
+    },
+    "back_glass_crack": {
+      "min_cost": 80,
+      "max_cost": 250,
+      "impact": "Moderate Impact",
+      "description": "Cracked back glass panel"
+    },
+    "camera_lens_damage": {
+      "min_cost": 90,
+      "max_cost": 280,
+      "impact": "Moderate Impact",
+      "description": "Damaged camera lens"
+    },
+    "port_damage": {
+      "min_cost": 70,
+      "max_cost": 200,
+      "impact": "Critical Functional Risk",
+      "description": "Charging or data port damage"
+    },
+    "battery_swelling": {
+      "min_cost": 60,
+      "max_cost": 180,
+      "impact": "Critical Functional Risk",
+      "description": "Swollen battery requiring replacement"
+    }
+  },
+  "grade_rules": {
+    "A": {
+      "label": "Like New / Excellent",
+      "summary": "No functional issues, minimal or no cosmetic wear",
+      "condition": "No functional risks, max 1 cosmetic defect"
+    },
+    "B": {
+      "label": "Good / Cosmetic Wear",
+      "summary": "Fully functional, visible scratches or minor dents",
+      "condition": "Only cosmetic defects, no functional risks"
+    },
+    "C": {
+      "label": "Fair / Functional Risk",
+      "summary": "Cracks, hardware/port damage, or repair required for normal use",
+      "condition": "Any critical functional risk or moderate impact defect"
+    }
+  }
+}
