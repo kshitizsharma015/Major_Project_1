@@ -4,6 +4,7 @@ import json
 
 PRICING_RULES_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "pricing_rules.json")
 SELLERS_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "sellers.json")
+REPAIR_COSTS_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "repair_costs.json")
 
 
 def _load_pricing_rules():
@@ -13,6 +14,11 @@ def _load_pricing_rules():
 
 def _load_sellers():
     with open(SELLERS_PATH, "r") as f:
+        return json.load(f)
+
+
+def _load_repair_costs():
+    with open(REPAIR_COSTS_PATH, "r") as f:
         return json.load(f)
 
 
@@ -50,6 +56,96 @@ def calculate_fair_price(base_price: float, severity: str) -> dict:
     }
 
 
+def calculate_repair_costs(defects: list) -> dict:
+    """
+    Calculate total estimated repair costs based on detected defects.
+    
+    Args:
+        defects: List of defect strings from Visual Inspector Agent
+    
+    Returns:
+        dict with total_estimated_repair_min, total_estimated_repair_max, repair_matrix
+    """
+    rules = _load_repair_costs()
+    defect_costs = rules.get("defect_costs", {})
+    
+    repair_matrix = []
+    total_min = 0
+    total_max = 0
+    
+    for defect in defects:
+        defect_lower = defect.lower()
+        if defect_lower in defect_costs:
+            cost_info = defect_costs[defect_lower]
+            repair_matrix.append({
+                "defect": defect,
+                "impact": cost_info.get("impact", "Cosmetic Only"),
+                "min_cost": cost_info.get("min_cost", 0),
+                "max_cost": cost_info.get("max_cost", 0)
+            })
+            total_min += cost_info.get("min_cost", 0)
+            total_max += cost_info.get("max_cost", 0)
+        else:
+            repair_matrix.append({
+                "defect": defect,
+                "impact": "Cosmetic Only",
+                "min_cost": 0,
+                "max_cost": 0
+            })
+    
+    return {
+        "total_estimated_repair_min": round(total_min, 2),
+        "total_estimated_repair_max": round(total_max, 2),
+        "repair_matrix": repair_matrix
+    }
+
+
+def assign_refurbished_grade(defects: list, severity: str) -> dict:
+    """
+    Assign refurbished tier grade based on defects and severity.
+    
+    Args:
+        defects: List of defect strings
+        severity: Condition severity string
+    
+    Returns:
+        dict with grade, label, summary
+    """
+    rules = _load_repair_costs()
+    defect_costs = rules.get("defect_costs", {})
+    grade_rules = rules.get("grade_rules", {})
+    
+    has_critical = False
+    has_moderate = False
+    cosmetic_count = 0
+    
+    for defect in defects:
+        defect_lower = defect.lower()
+        if defect_lower in defect_costs:
+            impact = defect_costs[defect_lower].get("impact", "Cosmetic Only")
+            if impact == "Critical Functional Risk":
+                has_critical = True
+            elif impact == "Moderate Impact":
+                has_moderate = True
+            elif impact == "Cosmetic Only":
+                cosmetic_count += 1
+    
+    if has_critical or has_moderate:
+        grade = "C"
+    elif cosmetic_count <= 1 and severity in ["None / Like New", "Minor Cosmetic"]:
+        grade = "A"
+    else:
+        grade = "B"
+    
+    grade_info = grade_rules.get(grade, {})
+    
+    return {
+        "grade": grade,
+        "label": grade_info.get("label", "Unknown"),
+        "summary": grade_info.get("summary", "")
+    }
+
+
 def get_seller_trust(seller_id: str) -> dict:
     """
     Get seller trust profile by ID.
@@ -68,12 +164,10 @@ def get_seller_trust(seller_id: str) -> dict:
     
     seller = sellers[seller_id]
     
-    # Compute accuracy rate
     total = seller.get("past_listings", 0)
     accurate = seller.get("accurate_disclosures", 0)
     accuracy_rate = round((accurate / total * 100) if total > 0 else 0, 1)
     
-    # Determine reliability tier
     trust_score = seller.get("trust_score", 0)
     if trust_score >= 85:
         tier = "Excellent"
