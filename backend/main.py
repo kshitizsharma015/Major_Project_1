@@ -56,7 +56,9 @@ async def health():
 
 @app.post("/api/analyze")
 async def analyze_listing(
-    image: UploadFile = File(...),
+    front_image: UploadFile = File(None),
+    back_image: UploadFile = File(None),
+    sides_image: UploadFile = File(None),
     product_name: str = Form(...),
     category: str = Form(...),
     base_price: float = Form(...),
@@ -64,8 +66,13 @@ async def analyze_listing(
     session_code: str = Form(None)
 ):
     """
-    Analyze a product listing: upload image, run all 4 agents, save result.
+    Analyze a product listing: upload up to 3 images (front, back, sides), run all 5 agents, save result.
+    Backward compatible: at least one image required.
     """
+    # Validate at least one image provided
+    if not front_image and not back_image and not sides_image:
+        raise HTTPException(status_code=400, detail="At least one image (front_image) is required")
+    
     # Validate seller_id
     try:
         get_seller_trust(seller_id)
@@ -79,18 +86,21 @@ async def analyze_listing(
         del session_codes[session_code]
         raise HTTPException(status_code=400, detail=f"Session code expired: {session_code}")
     
-    # Save uploaded image
-    ext = os.path.splitext(image.filename)[1] or ".jpg"
-    filename = f"{uuid.uuid4().hex}{ext}"
-    image_path = os.path.join(uploads_dir, filename)
-    
-    with open(image_path, "wb") as f:
-        shutil.copyfileobj(image.file, f)
+    # Save uploaded images
+    image_paths = {}
+    for angle, upload_file in [("front", front_image), ("back", back_image), ("sides_ports", sides_image)]:
+        if upload_file:
+            ext = os.path.splitext(upload_file.filename)[1] or ".jpg"
+            filename = f"{uuid.uuid4().hex}_{angle}{ext}"
+            image_path = os.path.join(uploads_dir, filename)
+            with open(image_path, "wb") as f:
+                shutil.copyfileobj(upload_file.file, f)
+            image_paths[angle] = image_path
     
     # Run full pipeline
     try:
         listing = run_full_pipeline(
-            image_path=image_path,
+            image_paths=image_paths,
             product_name=product_name,
             category=category,
             base_price=base_price,
