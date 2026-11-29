@@ -58,8 +58,11 @@ def run_full_pipeline(
     # Agent 2: Visual Inspector
     inspector_result = run_inspector_agent(primary_image)
     
+    # Get defects from inspector for repair cost calculation
+    defects = inspector_result.get("defects_detected", [])
+    
     # Agent 3: Pricing & Seller Trust
-    pricing_result = run_pricing_trust_agent(base_price, inspector_result["severity"], seller_id)
+    pricing_result = run_pricing_trust_agent(base_price, inspector_result["severity"], seller_id, defects=defects)
     
     # Agent 4: Multi-Angle Consistency
     consistency_result = analyze_images_consistency(images)
@@ -90,6 +93,8 @@ def run_full_pipeline(
         },
         "consistency": consistency_result,
         "pricing_trust": pricing_result,
+        "repair_matrix": pricing_result.get("repair_matrix", {}),
+        "refurbished_grade": pricing_result.get("refurbished_grade", {}),
         "concierge_summary": concierge_result
     }
     
