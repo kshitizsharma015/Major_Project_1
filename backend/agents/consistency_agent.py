@@ -1,10 +1,5 @@
-import os
 import json
-from google import genai
-
-
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-client = genai.Client(api_key=GEMINI_API_KEY) if GEMINI_API_KEY else None
+from agents.gemini_client import client, detect_mime_type, generate_with_fallback
 
 
 CONSISTENCY_PROMPT = """
@@ -78,13 +73,10 @@ def analyze_images_consistency(images: dict) -> dict:
                 with open(images[angle], "rb") as f:
                     image_bytes = f.read()
                 contents.append({
-                    "inline_data": {"mime_type": "image/jpeg", "data": image_bytes}
+                    "inline_data": {"mime_type": detect_mime_type(images[angle]), "data": image_bytes}
                 })
         
-        response = client.models.generate_content(
-            model="gemini-2.5-flash",
-            contents=contents
-        )
+        response = generate_with_fallback(contents)
         
         text = response.text.strip()
         if text.startswith("```json"):

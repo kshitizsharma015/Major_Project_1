@@ -1,11 +1,6 @@
-import os
 import json
-from google import genai
+from agents.gemini_client import client, detect_mime_type, generate_with_fallback
 from tools.fraud_tools import check_image_authenticity
-
-
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-client = genai.Client(api_key=GEMINI_API_KEY) if GEMINI_API_KEY else None
 
 
 FRAUD_PROMPT = """
@@ -48,13 +43,10 @@ def analyze_with_gemini(image_path: str) -> dict:
         with open(image_path, "rb") as f:
             image_bytes = f.read()
         
-        response = client.models.generate_content(
-            model="gemini-2.5-flash",
-            contents=[
-                FRAUD_PROMPT,
-                {"inline_data": {"mime_type": "image/jpeg", "data": image_bytes}}
-            ]
-        )
+        response = generate_with_fallback([
+            FRAUD_PROMPT,
+            {"inline_data": {"mime_type": detect_mime_type(image_path), "data": image_bytes}}
+        ])
         
         # Parse JSON response
         text = response.text.strip()
@@ -97,13 +89,10 @@ def verify_proof_of_possession(image_path: str, expected_code: str) -> dict:
         
         prompt = PROOF_OF_POSSESSION_PROMPT.format(expected_code=expected_code)
         
-        response = client.models.generate_content(
-            model="gemini-2.5-flash",
-            contents=[
-                prompt,
-                {"inline_data": {"mime_type": "image/jpeg", "data": image_bytes}}
-            ]
-        )
+        response = generate_with_fallback([
+            prompt,
+            {"inline_data": {"mime_type": detect_mime_type(image_path), "data": image_bytes}}
+        ])
         
         text = response.text.strip()
         if text.startswith("```json"):

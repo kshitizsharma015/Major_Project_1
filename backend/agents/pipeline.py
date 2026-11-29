@@ -64,8 +64,9 @@ def run_full_pipeline(
     # Agent 1: Fraud & Authenticity
     fraud_result = run_fraud_agent(primary_image, session_code=session_code)
     
-    # Agent 2: Visual Inspector
-    inspector_result = run_inspector_agent(primary_image)
+    # Agent 2: Visual Inspector (analyze all uploaded angles so damage on back/sides is never missed)
+    all_uploaded_images = [path for path in images.values() if path]
+    inspector_result = run_inspector_agent(all_uploaded_images)
     
     # Get defects from inspector for repair cost calculation
     defects = inspector_result.get("defects_detected", [])

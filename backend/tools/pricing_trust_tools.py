@@ -130,9 +130,11 @@ def assign_refurbished_grade(defects: list, severity: str) -> dict:
             elif impact == "Cosmetic Only":
                 cosmetic_count += 1
     
-    if has_critical or has_moderate:
+    if has_critical or has_moderate or severity in ["Functional Risk", "Moderate Damage"]:
         grade = "C"
-    elif cosmetic_count <= 1 and severity in ["None / Like New", "Minor Cosmetic"]:
+    elif severity == "Minor Cosmetic" or len(defects) > 1 or cosmetic_count > 1:
+        grade = "B"
+    elif cosmetic_count <= 1 and severity == "None / Like New":
         grade = "A"
     else:
         grade = "B"

@@ -1,12 +1,15 @@
 from fastapi import FastAPI, File, UploadFile, Form, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from dotenv import load_dotenv
 import os
 import shutil
 import uuid
 import random
 import string
 import time
+
+load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
 
 # Import agents and pipeline
 import sys

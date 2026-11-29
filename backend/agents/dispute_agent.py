@@ -1,10 +1,6 @@
 import os
 import json
-from google import genai
-
-
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-client = genai.Client(api_key=GEMINI_API_KEY) if GEMINI_API_KEY else None
+from agents.gemini_client import client, detect_mime_type, generate_with_fallback
 
 
 DISPUTE_PROMPT = """
@@ -72,14 +68,11 @@ def run_dispute_agent(original_image_path: str, received_image_path: str, buyer_
         if buyer_claim:
             prompt += f"\nBuyer's claim: {buyer_claim}"
         
-        response = client.models.generate_content(
-            model="gemini-2.5-flash",
-            contents=[
-                prompt,
-                {"inline_data": {"mime_type": "image/jpeg", "data": original_bytes}},
-                {"inline_data": {"mime_type": "image/jpeg", "data": received_bytes}}
-            ]
-        )
+        response = generate_with_fallback([
+            prompt,
+            {"inline_data": {"mime_type": detect_mime_type(original_image_path), "data": original_bytes}},
+            {"inline_data": {"mime_type": detect_mime_type(received_image_path), "data": received_bytes}}
+        ])
         
         text = response.text.strip()
         if text.startswith("```json"):
