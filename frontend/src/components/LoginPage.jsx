@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import {
   Shield, CheckCircle, Camera, Award, FileCheck2, Lock, Mail,
-  ArrowRight, Sparkles, UserCheck, Store, ShoppingBag
+  ArrowRight, Sparkles, UserCheck, Store, ShoppingBag, Sun, Moon
 } from 'lucide-react'
 
 const HIGHLIGHTS = [
@@ -33,7 +33,7 @@ const TRUST_STATS = [
   { value: 'SHA-256', label: 'Tamper-Evident Hash' }
 ]
 
-export default function LoginPage({ onLogin }) {
+export default function LoginPage({ onLogin, darkMode, onToggleDarkMode }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [role, setRole] = useState('buyer')
@@ -80,7 +80,7 @@ export default function LoginPage({ onLogin }) {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col lg:flex-row transition-colors duration-200">
       {/* Left Branded Hero Panel */}
       <div className="lg:w-[52%] bg-slate-900 text-white relative overflow-hidden flex flex-col justify-between p-8 sm:p-12 lg:p-14">
         {/* Subtle Ambient Gradients */}
@@ -150,20 +150,30 @@ export default function LoginPage({ onLogin }) {
       </div>
 
       {/* Right Login Form Panel */}
-      <div className="lg:w-[48%] flex items-center justify-center p-6 sm:p-10 lg:p-14">
+      <div className="lg:w-[48%] flex items-center justify-center p-6 sm:p-10 lg:p-14 relative">
+        {onToggleDarkMode && (
+          <button
+            type="button"
+            onClick={onToggleDarkMode}
+            className="absolute top-5 right-5 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            {darkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+          </button>
+        )}
         <div className="w-full max-w-md space-y-7">
           <div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Sign in to TrustLens</h2>
-            <p className="text-slate-500 mt-1.5 text-sm">
+            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">Sign in to TrustLens</h2>
+            <p className="text-slate-500 dark:text-slate-400 mt-1.5 text-sm">
               Access verified listings, run AI inspections, or resolve disputes.
             </p>
           </div>
 
           {/* 1-Click Quick Demo Logins */}
-          <div className="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-5 space-y-3">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm rounded-2xl p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">1-Click Quick Demo</span>
-              <span className="text-xs font-medium text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full">Instant Access</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">1-Click Quick Demo</span>
+              <span className="text-xs font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950 px-2.5 py-0.5 rounded-full">Instant Access</span>
             </div>
             <button
               type="button"
@@ -190,26 +200,26 @@ export default function LoginPage({ onLogin }) {
           </div>
 
           <div className="relative flex items-center">
-            <div className="flex-grow border-t border-slate-200" />
+            <div className="flex-grow border-t border-slate-200 dark:border-slate-800" />
             <span className="px-3 text-xs font-medium text-slate-400 uppercase tracking-wider">Or sign in with email</span>
-            <div className="flex-grow border-t border-slate-200" />
+            <div className="flex-grow border-t border-slate-200 dark:border-slate-800" />
           </div>
 
           {/* Standard Sign-In Form */}
-          <form onSubmit={handleSubmit} className="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-6 space-y-5">
+          <form onSubmit={handleSubmit} className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm rounded-2xl p-6 space-y-5">
             {/* Role Selector */}
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
                 Select Account Role
               </label>
-              <div className="grid grid-cols-2 gap-2.5 p-1 bg-slate-100 rounded-xl">
+              <div className="grid grid-cols-2 gap-2.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
                 <button
                   type="button"
                   onClick={() => setRole('buyer')}
                   className={`flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
                     role === 'buyer'
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'text-slate-500 hover:text-slate-700'
+                      ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
                   }`}
                 >
                   <ShoppingBag className="w-4 h-4" />
@@ -220,8 +230,8 @@ export default function LoginPage({ onLogin }) {
                   onClick={() => setRole('seller')}
                   className={`flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-semibold transition-all cursor-pointer ${
                     role === 'seller'
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'text-slate-500 hover:text-slate-700'
+                      ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
                   }`}
                 >
                   <Store className="w-4 h-4" />
@@ -231,7 +241,7 @@ export default function LoginPage({ onLogin }) {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">Email Address</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Email Address</label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
@@ -239,13 +249,13 @@ export default function LoginPage({ onLogin }) {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@marketplace.com"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">Password</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Password</label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
@@ -253,7 +263,7 @@ export default function LoginPage({ onLogin }) {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
                 />
               </div>
             </div>

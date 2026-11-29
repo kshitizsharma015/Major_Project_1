@@ -201,10 +201,10 @@ export default function DisputeCenter() {
   return (
     <div className="max-w-6xl mx-auto space-y-6 animate-fade-in">
       {/* Listing Selector Bar */}
-      <div className="bg-white border border-slate-200/80 shadow-sm rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-base font-bold text-slate-900">Select Verified Order to Dispute</h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <h2 className="text-base font-bold text-slate-900 dark:text-white">Select Verified Order to Dispute</h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             AI compares the seller&apos;s original verified photo against your received-item photo.
           </p>
         </div>
@@ -219,7 +219,7 @@ export default function DisputeCenter() {
               setDisputeResult(null)
               setError(null)
             }}
-            className="appearance-none w-full px-4 py-2.5 pr-10 border border-slate-200 rounded-xl bg-slate-50/70 text-slate-900 text-sm font-medium focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent cursor-pointer"
+            className="appearance-none w-full px-4 py-2.5 pr-10 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50/70 dark:bg-slate-800 text-slate-900 dark:text-white text-sm font-medium focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-indigo-500 focus:border-transparent cursor-pointer"
           >
             {listings.map(l => (
               <option key={l.listing_id} value={l.listing_id}>
@@ -235,47 +235,47 @@ export default function DisputeCenter() {
       {!disputeResult ? (
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Left: Original Verified Photo Preview */}
-          <div className="lg:col-span-5 bg-white border border-slate-200/80 shadow-sm rounded-2xl overflow-hidden flex flex-col">
-            <div className="px-5 py-3.5 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-2">
+          <div className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm rounded-2xl overflow-hidden flex flex-col">
+            <div className="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-emerald-500" />
                 Original Verified Listing
               </span>
               <span className="text-[11px] font-mono text-slate-400">{selectedListingId}</span>
             </div>
-            <div className="aspect-[4/3] bg-slate-100 flex-1">
+            <div className="aspect-[4/3] bg-slate-100 dark:bg-slate-800 flex-1">
               {originalImageUrl ? (
                 <img src={originalImageUrl} alt="Original verified listing" className="w-full h-full object-cover" />
               ) : (
                 <div className="w-full h-full flex items-center justify-center">
-                  <ImageIcon className="w-12 h-12 text-slate-300" />
+                  <ImageIcon className="w-12 h-12 text-slate-300 dark:text-slate-600" />
                 </div>
               )}
             </div>
-            <div className="p-4 border-t border-slate-100 text-xs text-slate-600 space-y-1">
-              <p className="font-semibold text-slate-900">{selectedListing?.product_name}</p>
+            <div className="p-4 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 space-y-1">
+              <p className="font-semibold text-slate-900 dark:text-white">{selectedListing?.product_name}</p>
               <p>Verified Condition: <span className="font-semibold">{selectedListing?.inspection?.severity || 'N/A'}</span></p>
             </div>
           </div>
 
           {/* Right: Buyer Received Photo + Claim Form */}
-          <div className="lg:col-span-7 bg-white border border-slate-200/80 shadow-sm rounded-2xl p-6">
-            <h3 className="text-base font-bold text-slate-900 mb-1 flex items-center gap-2">
-              <Gavel className="w-4 h-4 text-indigo-600" />
+          <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm rounded-2xl p-6">
+            <h3 className="text-base font-bold text-slate-900 dark:text-white mb-1 flex items-center gap-2">
+              <Gavel className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
               Submit Received-Item Evidence
             </h3>
-            <p className="text-xs text-slate-500 mb-5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-5">
               Upload a clear photo of the item you received and explain the discrepancy.
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-5">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
                   Buyer Received Photo *
                 </label>
                 <div
                   onClick={() => !receivedPreview && document.getElementById('dispute-image-upload').click()}
-                  className="border-2 border-dashed border-slate-200 hover:border-indigo-400 rounded-2xl p-6 text-center transition-all cursor-pointer bg-slate-50/50 hover:bg-slate-50"
+                  className="border-2 border-dashed border-slate-200 dark:border-slate-700 hover:border-indigo-400 rounded-2xl p-6 text-center transition-all cursor-pointer bg-slate-50/50 dark:bg-slate-800/50 hover:bg-slate-50 dark:hover:bg-slate-800"
                 >
                   <input
                     type="file"
@@ -304,7 +304,7 @@ export default function DisputeCenter() {
                   ) : (
                     <>
                       <ImageIcon className="mx-auto h-10 w-10 text-slate-400 mb-2" />
-                      <p className="text-sm font-semibold text-slate-700">Click to upload received item photo</p>
+                      <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">Click to upload received item photo</p>
                       <p className="text-xs text-slate-400 mt-1">JPG, PNG up to 10MB</p>
                     </>
                   )}
@@ -312,7 +312,7 @@ export default function DisputeCenter() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
                   Describe Your Claim *
                 </label>
                 <textarea
@@ -320,7 +320,7 @@ export default function DisputeCenter() {
                   value={buyerClaim}
                   onChange={(e) => setBuyerClaim(e.target.value)}
                   placeholder="e.g., The screen has a deep crack in the corner that was not present in the verified listing photos."
-                  className="w-full px-4 py-3 border border-slate-200 rounded-xl bg-slate-50/50 text-slate-900 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-y"
+                  className="w-full px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50/50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-y"
                   required
                 />
               </div>

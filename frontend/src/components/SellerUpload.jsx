@@ -308,21 +308,21 @@ export default function SellerUpload({ onAnalysisComplete, defaultSellerId }) {
   return (
     <div className="max-w-4xl mx-auto space-y-6 animate-fade-in">
       {/* Ticket-Style Proof-of-Possession Session Code Banner */}
-      <div className="relative bg-white border border-slate-200/80 shadow-sm rounded-2xl overflow-hidden">
+      <div className="relative bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm rounded-2xl overflow-hidden">
         <div className="h-1.5 bg-gradient-to-r from-indigo-600 via-cyan-500 to-emerald-500" />
         <div className="p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
           <div className="flex items-start gap-4">
-            <div className="w-11 h-11 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center flex-shrink-0">
-              <Ticket className="w-5 h-5 text-amber-600" />
+            <div className="w-11 h-11 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 flex items-center justify-center flex-shrink-0">
+              <Ticket className="w-5 h-5 text-amber-600 dark:text-amber-400" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-bold text-slate-900">Proof-of-Possession Ticket</h3>
-                <span className="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                <h3 className="font-bold text-slate-900 dark:text-white">Proof-of-Possession Ticket</h3>
+                <span className="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
                   Sticky-Note Check
                 </span>
               </div>
-              <p className="text-sm text-slate-500 mt-1 max-w-lg">
+              <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-lg">
                 Write this 4-character session code on a sticky note next to your item before taking the photo to prove physical ownership.
               </p>
               {sessionCodeError && (
@@ -331,15 +331,15 @@ export default function SellerUpload({ onAnalysisComplete, defaultSellerId }) {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 md:border-l md:border-dashed md:border-slate-200 md:pl-6">
-            <div className="px-5 py-2.5 rounded-xl bg-slate-900 text-white font-mono font-bold text-2xl tracking-[0.25em] select-all shadow-sm">
+          <div className="flex items-center gap-3 md:border-l md:border-dashed md:border-slate-200 dark:md:border-slate-700 md:pl-6">
+            <div className="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white font-mono font-bold text-2xl tracking-[0.25em] select-all shadow-sm border border-slate-700">
               {sessionCode || '----'}
             </div>
             <button
               type="button"
               onClick={fetchSessionCode}
               disabled={isAnalyzing}
-              className="px-3.5 py-2.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl border border-slate-200 disabled:opacity-50 transition-colors flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-2.5 text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl border border-slate-200 dark:border-slate-700 disabled:opacity-50 transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               Regenerate
@@ -420,17 +420,17 @@ export default function SellerUpload({ onAnalysisComplete, defaultSellerId }) {
       {!isAnalyzing && (
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Multi-Angle Dropzones */}
-          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-6">
             <div className="flex items-center justify-between mb-1">
-              <h3 className="font-bold text-slate-900 flex items-center gap-2">
-                <Upload className="w-4 h-4 text-indigo-600" />
+              <h3 className="font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <Upload className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                 Multi-Angle Product Photos
               </h3>
-              <span className="text-xs font-mono font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full">
+              <span className="text-xs font-mono font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-full">
                 {Object.values(images).filter(Boolean).length} / 3 uploaded
               </span>
             </div>
-            <p className="text-sm text-slate-500 mb-5">
+            <p className="text-sm text-slate-500 dark:text-slate-400 mb-5">
               Upload at least one photo. Adding Back and Sides/Ports enables full cross-angle consistency verification.
             </p>
 
@@ -506,31 +506,31 @@ export default function SellerUpload({ onAnalysisComplete, defaultSellerId }) {
           </div>
 
           {/* Product Details */}
-          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 space-y-5">
-            <h3 className="font-bold text-slate-900 flex items-center gap-2">
-              <Package className="w-4 h-4 text-indigo-600" />
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-6 space-y-5">
+            <h3 className="font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <Package className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
               Listing Metadata
             </h3>
             <div className="grid gap-4 md:grid-cols-2">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Product Name *</label>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Product Name *</label>
                 <input
                   type="text"
                   name="product_name"
                   value={formData.product_name}
                   onChange={handleChange}
                   placeholder="e.g., iPhone 14 Pro Max 256GB"
-                  className="w-full px-4 py-2.5 border border-slate-200 rounded-xl bg-slate-50/50 text-slate-900 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                  className="w-full px-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50/50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
                   required
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Category</label>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Category</label>
                 <select
                   name="category"
                   value={formData.category}
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 border border-slate-200 rounded-xl bg-slate-50/50 text-slate-900 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                  className="w-full px-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50/50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
                 >
                   <option value="Electronics">Electronics</option>
                   <option value="Fashion">Fashion</option>
@@ -540,7 +540,7 @@ export default function SellerUpload({ onAnalysisComplete, defaultSellerId }) {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Original Retail Price ($) *</label>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Original Retail Price ($) *</label>
                 <input
                   type="number"
                   name="base_price"
@@ -549,17 +549,17 @@ export default function SellerUpload({ onAnalysisComplete, defaultSellerId }) {
                   placeholder="1000.00"
                   step="0.01"
                   min="0.01"
-                  className="w-full px-4 py-2.5 border border-slate-200 rounded-xl bg-slate-50/50 text-slate-900 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                  className="w-full px-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50/50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
                   required
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Seller Account *</label>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Seller Account *</label>
                 <select
                   name="seller_id"
                   value={formData.seller_id}
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 border border-slate-200 rounded-xl bg-slate-50/50 text-slate-900 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                  className="w-full px-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50/50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
                 >
                   {sellers.map(s => (
                     <option key={s.seller_id} value={s.seller_id}>

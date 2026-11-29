@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import {
   Package, ShoppingBag, AlertTriangle, Shield, RotateCcw,
-  LogOut, CheckCircle2, XCircle, X
+  LogOut, CheckCircle2, XCircle, X, Sun, Moon
 } from 'lucide-react'
 import LoginPage from './components/LoginPage'
 import SellerUpload from './components/SellerUpload'
@@ -10,6 +10,7 @@ import DisputeCenter from './components/DisputeCenter'
 import './App.css'
 
 const STORAGE_KEY = 'trustlens_user'
+const THEME_KEY = 'trustlens_theme'
 
 const TABS = [
   { id: 'seller', label: 'Seller Upload', icon: Package },
@@ -46,7 +47,7 @@ function TabButton({ tab, isActive, onClick }) {
       className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200 cursor-pointer ${
         isActive
           ? 'bg-indigo-600 text-white shadow-sm'
-          : 'text-slate-600 hover:text-slate-900 hover:bg-white/70'
+          : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/70 dark:hover:bg-slate-800/70'
       }`}
     >
       <Icon className="w-4 h-4" />
@@ -75,6 +76,22 @@ function App() {
   })
   const [selectedListingId, setSelectedListingId] = useState(null)
   const [toast, setToast] = useState(null)
+  const [darkMode, setDarkMode] = useState(() => {
+    try {
+      return localStorage.getItem(THEME_KEY) === 'dark'
+    } catch {
+      return false
+    }
+  })
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', darkMode)
+    try {
+      localStorage.setItem(THEME_KEY, darkMode ? 'dark' : 'light')
+    } catch {
+      // ignore storage errors
+    }
+  }, [darkMode])
 
   const showToast = useCallback((message, type = 'success') => {
     setToast({ id: Date.now(), message, type })
@@ -136,14 +153,14 @@ function App() {
   }
 
   if (!user) {
-    return <LoginPage onLogin={handleLogin} />
+    return <LoginPage onLogin={handleLogin} darkMode={darkMode} onToggleDarkMode={() => setDarkMode(d => !d)} />
   }
 
   const page = PAGE_CONFIG[activeTab]
   const CurrentIcon = page.icon
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors duration-200">
       {/* Toast Notification */}
       {toast && (
         <div className="fixed bottom-5 right-5 z-[100] animate-slide-up">
@@ -170,7 +187,7 @@ function App() {
       )}
 
       {/* Sticky Frosted-Glass Navbar */}
-      <nav className="sticky top-0 z-50 backdrop-blur-md bg-white/80 border-b border-slate-200">
+      <nav className="sticky top-0 z-50 backdrop-blur-md bg-white/80 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             {/* Brand */}
@@ -179,18 +196,18 @@ function App() {
                 <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-cyan-500 flex items-center justify-center shadow-sm">
                   <Shield className="w-5 h-5 text-white" />
                 </div>
-                <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-white" />
+                <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-white dark:border-slate-900" />
               </div>
               <div>
-                <span className="text-lg font-bold text-slate-900 tracking-tight">TrustLens AI</span>
-                <span className="hidden sm:inline-block ml-2 text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-100">
+                <span className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">TrustLens AI</span>
+                <span className="hidden sm:inline-block ml-2 text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-900">
                   Verified
                 </span>
               </div>
             </div>
 
             {/* Center: Pill Segmented Navigation */}
-            <div className="hidden lg:flex items-center gap-1 bg-slate-100/90 border border-slate-200/70 rounded-full p-1" role="tablist" aria-label="Main navigation">
+            <div className="hidden lg:flex items-center gap-1 bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70 rounded-full p-1" role="tablist" aria-label="Main navigation">
               {TABS.map((tab) => (
                 <TabButton
                   key={tab.id}
@@ -201,13 +218,13 @@ function App() {
               ))}
             </div>
 
-            {/* Right: User Profile, Reset & Sign Out */}
+            {/* Right: User Profile, Theme Toggle, Reset & Sign Out */}
             <div className="flex items-center gap-2.5">
               {/* Mobile Tab Selector */}
               <select
                 value={activeTab}
                 onChange={(e) => setActiveTab(e.target.value)}
-                className="lg:hidden px-3 py-1.5 bg-slate-100 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+                className="lg:hidden px-3 py-1.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-indigo-500 cursor-pointer"
                 aria-label="Select page"
               >
                 {TABS.map((tab) => (
@@ -215,33 +232,43 @@ function App() {
                 ))}
               </select>
 
+              {/* Dark Mode Toggle */}
+              <button
+                onClick={() => setDarkMode(d => !d)}
+                title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+                className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+              >
+                {darkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+              </button>
+
               {/* Subtle Reset Demo */}
               <button
                 onClick={handleResetDemo}
                 title="Reset demo data"
-                className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 Reset Demo
               </button>
 
-              <div className="h-5 w-px bg-slate-200 hidden sm:block" />
+              <div className="h-5 w-px bg-slate-200 dark:bg-slate-700 hidden sm:block" />
 
               {/* User Profile Pill */}
-              <div className="flex items-center gap-2.5 pl-1 pr-2 py-1 rounded-full bg-slate-100/80 border border-slate-200/80">
+              <div className="flex items-center gap-2.5 pl-1 pr-2 py-1 rounded-full bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80">
                 <div className="w-7 h-7 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">
                   {user.avatarInitials || 'TL'}
                 </div>
                 <div className="hidden md:block text-left leading-tight">
-                  <p className="text-xs font-semibold text-slate-900">{user.name}</p>
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-indigo-600">
+                  <p className="text-xs font-semibold text-slate-900 dark:text-white">{user.name}</p>
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
                     {user.role}
                   </p>
                 </div>
                 <button
                   onClick={handleSignOut}
                   title="Sign Out"
-                  className="p-1.5 rounded-full text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                  className="p-1.5 rounded-full text-slate-500 dark:text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors cursor-pointer"
                   aria-label="Sign Out"
                 >
                   <LogOut className="w-3.5 h-3.5" />
@@ -253,23 +280,23 @@ function App() {
       </nav>
 
       {/* Hero Header Banner */}
-      <header className="bg-white border-b border-slate-200/80">
+      <header className="bg-white dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 animate-fade-in">
             <div className="flex items-center gap-4">
-              <div className="w-11 h-11 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center flex-shrink-0">
-                <CurrentIcon className="w-5 h-5 text-indigo-600" />
+              <div className="w-11 h-11 rounded-2xl bg-indigo-50 dark:bg-indigo-950 border border-indigo-100 dark:border-indigo-900 flex items-center justify-center flex-shrink-0">
+                <CurrentIcon className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
               </div>
               <div>
-                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
                   {page.title}
                 </h1>
-                <p className="text-sm text-slate-500 mt-0.5">
+                <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
                   {page.subtitle}
                 </p>
               </div>
             </div>
-            <span className="self-start sm:self-auto text-xs font-semibold text-slate-600 bg-slate-100 border border-slate-200/80 px-3 py-1.5 rounded-full">
+            <span className="self-start sm:self-auto text-xs font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 px-3 py-1.5 rounded-full">
               {page.badge}
             </span>
           </div>
@@ -284,10 +311,10 @@ function App() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-slate-200/80 bg-white py-5">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <footer className="border-t border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 py-5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
           <span>TrustLens AI — Fintech-Grade Condition & Authenticity Verification</span>
-          <span className="font-mono text-slate-400">Gemini 2.5 Flash Vision + Perceptual Hash</span>
+          <span className="font-mono text-slate-400 dark:text-slate-500">Gemini 3.8 Flash Vision + Perceptual Hash</span>
         </div>
       </footer>
     </div>
