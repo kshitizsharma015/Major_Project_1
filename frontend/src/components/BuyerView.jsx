@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
 import { 
   ChevronDown, Shield, Eye, DollarSign, Users, MessageSquare, 
-  Send, Zap, CheckCircle, AlertCircle, Info, Star, Package
+  Send, Zap, CheckCircle, AlertCircle, Info, Star, Package, AlertTriangle, Image as ImageIcon
 } from 'lucide-react'
+
 
 const QUICK_QUESTIONS = [
   "Does the damage affect daily use?",
@@ -30,6 +31,12 @@ const TIER_CONFIG = {
   'Poor': { color: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200', icon: AlertCircle }
 }
 
+const ANGLE_LABELS = {
+  front: 'Front View',
+  back: 'Back View',
+  sides_ports: 'Sides / Ports'
+}
+
 function getConfig(config, key, fallback) {
   return config[key] || fallback
 }
@@ -43,6 +50,8 @@ export default function BuyerView() {
   const [messages, setMessages] = useState([])
   const [inputValue, setInputValue] = useState('')
   const [sending, setSending] = useState(false)
+  const [viewMode, setViewMode] = useState('gallery')
+  const [activeImage, setActiveImage] = useState(null)
 
   useEffect(() => {
     fetch('http://localhost:8000/api/listings')
@@ -85,7 +94,7 @@ export default function BuyerView() {
       const data = await resp.json()
       setMessages(prev => [...prev, { role: 'assistant', content: data.answer }])
     } catch (err) {
-      setMessages(prev => [...prev, { role: 'assistant', content: 'Sorry, I couldn\'t process that question.' }])
+      setMessages(prev => [...prev, { role: 'assistant', content: 'Sorry, I could not process that question.' }])
     } finally {
       setSending(false)
     }
@@ -113,7 +122,7 @@ export default function BuyerView() {
       const data = await resp.json()
       setMessages(prev => [...prev, { role: 'assistant', content: data.answer }])
     } catch (err) {
-      setMessages(prev => [...prev, { role: 'assistant', content: 'Sorry, I couldn\'t process that question.' }])
+      setMessages(prev => [...prev, { role: 'assistant', content: 'Sorry, I could not process that question.' }])
     } finally {
       setSending(false)
     }
@@ -148,7 +157,14 @@ export default function BuyerView() {
   const seller = selectedListing.pricing_trust?.seller_trust
   const summary = selectedListing.concierge_summary
   const defects = selectedListing.inspection?.defects_detected || []
-  const imageUrl = selectedListing.image_path ? 'http://localhost:8000' + selectedListing.image_path : null
+  const imageUrls = selectedListing.image_urls || {}
+  const primaryImageUrl = imageUrls.front || imageUrls.back || imageUrls.sides_ports || null
+  const consistency = selectedListing.consistency || {
+    angles_detected: [],
+    missing_angles: [],
+    consistency_verified: false,
+    consistency_note: 'No multi-angle data available'
+  }
   const proofOfPossession = selectedListing.inspection?.proof_of_possession || {
     expected_code: '',
     detected_text: '',
@@ -173,11 +189,24 @@ export default function BuyerView() {
     : { color: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200', label: 'Unverified Ownership' }
   const badgeOwnershipClass = 'flex items-center gap-2 px-4 py-2 rounded-lg ' + ownershipConfig.color
 
+  const consistencyConfig = consistency.consistency_verified
+    ? { color: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200', label: 'Consistent' }
+    : { color: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200', label: 'Inconsistent' }
+
+  const angleList = Object.keys(imageUrls).map(angle => ({
+    id: angle,
+    label: ANGLE_LABELS[angle] || angle,
+    url: 'http://localhost:8000' + imageUrls[angle]
+  }))
+
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-8 px-4">
-      <div className="max-w-4xl mx-auto">
+      <div className="max-w-6xl mx-auto">
         <div className="flex items-center justify-between mb-6">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Buyer View</h1>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+            <AlertTriangle className="w-6 h-6 text-amber-600" />
+            Buyer View
+          </h1>
           <div className="relative">
             <select
               value={selectedListingId}
@@ -195,13 +224,37 @@ export default function BuyerView() {
         </div>
 
         <div className="grid gap-6 lg:grid-cols-3">
+          {/* Left Column: Multi-Angle Gallery */}
           <div className="lg:col-span-2 space-y-6">
-            <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
-              {imageUrl ? (
-                <img src={imageUrl} alt={selectedListing.product_name} className="w-full h-80 object-cover" />
+            <div className="relative group">
+              {viewMode === 'gallery' ? (
+                <div className="grid grid-cols-2 gap-2 mb-4">
+                  {angleList.map((img, idx) => (
+                    <div key={img.id} className="aspect-square bg-gray-100 dark:bg-gray-700 rounded-lg overflow-hidden cursor-pointer hover:scale-105 transition-transform" onClick={() => { setActiveImage(img.url); setViewMode('single') }}>
+                      <img src={img.url} alt={img.label} className="w-full h-full object-cover" />
+                      <div className="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/50 to-transparent p-2">
+                        <span className="text-xs font-medium text-white">{img.label}</span>
+                      </div>
+                    </div>
+                  ))}
+                  {angleList.length < 3 && (
+                    <div className="aspect-square bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
+                      <ImageIcon className="w-8 h-8 text-gray-400" />
+                      <span className="text-xs text-gray-500">Not uploaded</span>
+                    </div>
+                  )}
+                </div>
               ) : (
-                <div className="w-full h-80 flex items-center justify-center bg-gray-100 dark:bg-gray-700">
-                  <Package className="w-16 h-16 text-gray-400" />
+                <div className="flex flex-col items-center">
+                  <button
+                    onClick={() => setViewMode('gallery')}
+                    className="mb-4 text-sm text-primary-600 hover:text-primary-700"
+                  >
+                    ← Back to Gallery
+                  </button>
+                  <div className="w-full max-w-md aspect-video bg-gray-100 dark:bg-gray-700 rounded-lg overflow-hidden relative">
+                    <img src={activeImage} alt="Selected image" className="w-full h-full object-cover" />
+                  </div>
                 </div>
               )}
             </div>
@@ -279,6 +332,7 @@ export default function BuyerView() {
             )}
           </div>
 
+          {/* Right Column: Price, Seller, Consistency, Chat */}
           <div className="space-y-6">
             {pricing && (
               <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
@@ -348,6 +402,121 @@ export default function BuyerView() {
                 <p className="mt-4 text-xs text-gray-500 dark:text-gray-500">{seller.summary}</p>
               </div>
             )}
+
+            {/* Multi-Angle Consistency Card */}
+            <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
+              <h3 className="font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                <Eye className="w-5 h-5 text-primary-600" />
+                Multi-Angle Consistency
+              </h3>
+              <div className="flex items-center gap-3 mb-4">
+                <div className={`w-8 h-8 rounded-full flex items-center justify-center ${consistencyConfig.color}`}>
+                  <CheckCircle className="w-5 h-5" />
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-900 dark:text-white">Angle Consistency</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">{consistencyConfig.label}</p>
+                </div>
+              </div>
+              <div className="space-y-3">
+                <div className="flex justify-between text-sm">
+                  <span className="text-gray-600 dark:text-gray-400">Angles Detected</span>
+                  <span className="font-medium text-gray-900 dark:text-white">{consistency.angles_detected.length}/3</span>
+                </div>
+                {consistency.angles_detected.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {consistency.angles_detected.map((a, i) => (
+                      <span key={i} className="px-2 py-1 bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 rounded-full text-xs font-medium">
+                        {ANGLE_LABELS[a] || a}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                {consistency.missing_angles.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {consistency.missing_angles.map((a, i) => (
+                      <span key={i} className="px-2 py-1 bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200 rounded-full text-xs font-medium">
+                        Missing: {ANGLE_LABELS[a] || a}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                <div className="pt-3 border-t border-gray-200 dark:border-gray-700">
+                  <p className="text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">AI Analysis</p>
+                  <p className="text-sm text-gray-700 dark:text-gray-300">{consistency.consistency_note}</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+              <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+                <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                  <MessageSquare className="w-5 h-5 text-primary-600" />
+                  Ask TrustLens AI
+                </h3>
+                <button
+                  onClick={() => setChatOpen(!chatOpen)}
+                  className="p-1 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700"
+                >
+                  {chatOpen ? '−' : '+'}
+                </button>
+              </div>
+
+              {chatOpen && (
+                <div className="p-4 space-y-4 max-h-96 overflow-y-auto">
+                  <div className="flex flex-wrap gap-2">
+                    {QUICK_QUESTIONS.map((q, i) => (
+                      <button
+                        key={i}
+                        onClick={() => handleQuickQuestion(q)}
+                        disabled={sending}
+                        className="px-3 py-1.5 text-xs bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 rounded-full hover:bg-primary-100 dark:hover:bg-primary-900/50 transition-colors disabled:opacity-50"
+                      >
+                        {q}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="space-y-3 max-h-60 overflow-y-auto">
+                    {messages.length === 0 && (
+                      <p className="text-sm text-gray-500 dark:text-gray-500 text-center py-4">
+                        Ask a question about this listing...
+                      </p>
+                    )}
+                    {messages.map((msg, i) => {
+                      const isUser = msg.role === 'user'
+                      const flexClass = isUser ? 'flex justify-end' : 'flex justify-start'
+                      const msgClass = isUser ? 'max-w-[80%] px-4 py-2 rounded-2xl bg-primary-600 text-white rounded-br-none' : 'max-w-[80%] px-4 py-2 rounded-2xl bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white rounded-bl-none'
+                      return (
+                        <div key={i} className={flexClass}>
+                          <div className={msgClass}>
+                            <p className="text-sm">{msg.content}</p>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+
+                  <form onSubmit={handleSend} className="flex gap-2">
+                    <input
+                      type="text"
+                      value={inputValue}
+                      onChange={(e) => setInputValue(e.target.value)}
+                      placeholder="Ask about this listing..."
+                      className="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm"
+                      disabled={sending}
+                    />
+                    <button
+                      type="submit"
+                      disabled={!inputValue.trim() || sending}
+                      className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50 transition-colors"
+                    >
+                      <Send className="w-5 h-5" />
+                    </button>
+                  </form>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>
