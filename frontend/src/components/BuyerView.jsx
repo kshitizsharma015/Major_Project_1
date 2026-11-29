@@ -172,6 +172,9 @@ export default function BuyerView() {
     note: 'No session code provided'
   }
 
+  const refurbishedGrade = selectedListing.refurbished_grade || { grade: 'B', label: 'Good / Cosmetic Wear', summary: '' }
+  const repairMatrix = selectedListing.repair_matrix || { total_estimated_repair_min: 0, total_estimated_repair_max: 0, repair_matrix: [] }
+
   const severityConfig = getConfig(SEVERITY_CONFIG, severity, { color: 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200', icon: Info, label: severity })
   const fraudConfig = getConfig(FRAUD_CONFIG, fraudStatus, { color: 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200', icon: Info })
   const tierConfig = getConfig(TIER_CONFIG, seller?.reliability_tier, { color: 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200', icon: Info })
@@ -279,6 +282,10 @@ export default function BuyerView() {
               <div className={badgeOwnershipClass}>
                 <Shield className="w-5 h-5" />
                 <span className="font-medium">Ownership: {proofOfPossession.verified ? 'Verified' : 'Unverified'}</span>
+              </div>
+              <div className={`flex items-center gap-2 px-4 py-2 rounded-lg ${refurbishedGrade.grade === 'A' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' : refurbishedGrade.grade === 'B' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' : 'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200'}`}>
+                <Star className="w-5 h-5" />
+                <span className="font-medium">Refurbished: Grade {refurbishedGrade.grade}</span>
               </div>
             </div>
 
@@ -444,6 +451,52 @@ export default function BuyerView() {
                 <div className="pt-3 border-t border-gray-200 dark:border-gray-700">
                   <p className="text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">AI Analysis</p>
                   <p className="text-sm text-gray-700 dark:text-gray-300">{consistency.consistency_note}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Repair Cost Matrix Card */}
+            <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
+              <h3 className="font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                <DollarSign className="w-5 h-5 text-primary-600" />
+                Repair Cost & Usability Matrix
+              </h3>
+              <div className="space-y-3">
+                <div className="flex justify-between text-sm mb-2">
+                  <span className="text-gray-600 dark:text-gray-400">Total Estimated Repair</span>
+                  <span className="font-bold text-gray-900 dark:text-white">
+                    ${repairMatrix.total_estimated_repair_min} — ${repairMatrix.total_estimated_repair_max}
+                  </span>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b border-gray-200 dark:border-gray-700">
+                        <th className="px-2 py-2 text-left text-xs font-semibold text-gray-500 dark:text-gray-400">Defect</th>
+                        <th className="px-2 py-2 text-left text-xs font-semibold text-gray-500 dark:text-gray-400">Usability Impact</th>
+                        <th className="px-2 py-2 text-right text-xs font-semibold text-gray-500 dark:text-gray-400">Min Cost</th>
+                        <th className="px-2 py-2 text-right text-xs font-semibold text-gray-500 dark:text-gray-400">Max Cost</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {repairMatrix.repair_matrix.length > 0 ? (
+                        repairMatrix.repair_matrix.map((item, i) => (
+                          <tr key={i} className="border-b border-gray-100 dark:border-gray-700">
+                            <td className="px-2 py-2 text-sm text-gray-700 dark:text-gray-300">{item.defect}</td>
+                            <td className="px-2 py-2 text-sm text-gray-700 dark:text-gray-300 capitalize">{item.impact}</td>
+                            <td className="px-2 py-2 text-sm text-gray-700 dark:text-gray-300 text-right">${item.min_cost}</td>
+                            <td className="px-2 py-2 text-sm text-gray-700 dark:text-gray-300 text-right">${item.max_cost}</td>
+                          </tr>
+                        ))
+                      ) : (
+                        <tr>
+                          <td colSpan="4" className="px-2 py-4 text-center text-sm text-gray-500 dark:text-gray-400">
+                            No defects detected
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
                 </div>
               </div>
             </div>
