@@ -1,4 +1,5 @@
 from fastapi import FastAPI, File, UploadFile, Form, HTTPException
+from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from dotenv import load_dotenv
@@ -100,9 +101,10 @@ async def analyze_listing(
                 shutil.copyfileobj(upload_file.file, f)
             image_paths[angle] = image_path
     
-    # Run full pipeline
+    # Run full pipeline in threadpool so sync Gemini calls never block the event loop
     try:
-        listing = run_full_pipeline(
+        listing = await run_in_threadpool(
+            run_full_pipeline,
             image_paths=image_paths,
             product_name=product_name,
             category=category,
@@ -218,7 +220,7 @@ async def chat_concierge(
     except json.JSONDecodeError:
         history_list = []
     
-    answer = chat_with_concierge(listing, question, history_list)
+    answer = await run_in_threadpool(chat_with_concierge, listing, question, history_list)
     
     return {"answer": answer}
 
@@ -252,9 +254,9 @@ async def file_dispute(
     with open(recv_path, "wb") as f:
         shutil.copyfileobj(received_image.file, f)
     
-    # Run dispute agent
+    # Run dispute agent in threadpool
     try:
-        result = run_dispute_agent(original_path, recv_path, buyer_claim)
+        result = await run_in_threadpool(run_dispute_agent, original_path, recv_path, buyer_claim)
         return {"success": True, "dispute": result, "listing_id": listing_id}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

@@ -258,7 +258,11 @@ export default function SellerUpload({ onAnalysisComplete, defaultSellerId }) {
               </div>
               <div>
                 <p className="text-xs font-medium text-slate-500">Fair Price</p>
-                <p className="font-semibold text-slate-900 text-sm">${pricing?.recommended_price?.toFixed(2) || 'N/A'}</p>
+                <p className="font-semibold text-slate-900 text-sm">
+                  {pricing?.recommended_price != null
+                    ? new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(pricing.recommended_price)
+                    : 'N/A'}
+                </p>
               </div>
             </div>
           </div>
@@ -540,13 +544,13 @@ export default function SellerUpload({ onAnalysisComplete, defaultSellerId }) {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Original Retail Price ($) *</label>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Original Retail Price (₹) *</label>
                 <input
                   type="number"
                   name="base_price"
                   value={formData.base_price}
                   onChange={handleChange}
-                  placeholder="1000.00"
+                  placeholder="50000"
                   step="0.01"
                   min="0.01"
                   className="w-full px-4 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50/50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"

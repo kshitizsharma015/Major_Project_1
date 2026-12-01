@@ -16,7 +16,7 @@ Output ONLY valid JSON:
   "highlights": [
     "First key highlight (e.g., 'Verified authentic with no duplicate matches')",
     "Second key highlight (e.g., 'Minor cosmetic wear only - screen and functions intact')",
-    "Third key highlight (e.g., 'Fair price range $540-$660 from trusted seller TechRenew Store')"
+    "Third key highlight (e.g., 'Fair price range ₹45,000-₹55,000 from trusted seller TechRenew Store')"
   ]
 }
 
@@ -38,13 +38,13 @@ def _fallback_summary(fraud_result: dict, inspector_result: dict, pricing_result
 
     explanation = (
         f"This {severity.lower()} product is verified as {fraud_status.lower()}. "
-        f"The fair market value is around ${recommended:.2f}, offered by {seller_name}. "
+        f"The fair market value is around ₹{recommended:,.2f}, offered by {seller_name}. "
         f"{inspector_result.get('usability_note', '')}"
     )
     highlights = [
         f"Authenticity status: {fraud_status}",
         f"Condition: {severity} — {inspector_result.get('usability_note', 'No usability concerns')}",
-        f"Fair price range: ${min_p:.2f} - ${max_p:.2f} from {seller_name} ({tier} tier)"
+        f"Fair price range: ₹{min_p:,.2f} - ₹{max_p:,.2f} from {seller_name} ({tier} tier)"
     ]
     return {"buyer_explanation": explanation, "highlights": highlights}
 
@@ -93,7 +93,8 @@ Conversation History:
 Current Question: {question}
 
 Rules:
-- Answer ONLY based on the listing data above
+- If the user greets you (e.g., "hey", "hi", "hello"), greet them warmly and briefly offer to help with condition, repair costs, fair price in ₹, or seller trust for this listing
+- Otherwise, answer ONLY based on the listing data above and format all prices in Indian Rupees (₹)
 - If the answer isn't in the data, say "I don't have that information in the verified listing."
 - Keep answers concise (1-2 sentences)
 - Be helpful but strictly factual
@@ -102,7 +103,12 @@ Rules:
 
 def _fallback_chat_answer(listing_data: dict, question: str) -> str:
     """Grounded deterministic fallback when Gemini API is unavailable."""
-    q = question.lower()
+    q = question.strip().lower()
+    product_name = listing_data.get("product_name", "this product")
+
+    if q in ("hi", "hey", "hello", "hii", "yo") or q.startswith(("hi ", "hey ", "hello ")):
+        return f"Hi! I'm TrustLens AI. Ask me anything about {product_name}'s condition, defects, fair price (₹), or seller trust."
+
     inspection = listing_data.get("inspection", {})
     pricing = listing_data.get("pricing_trust", {}).get("fair_price_range", {})
     seller = listing_data.get("pricing_trust", {}).get("seller_trust", {})
@@ -117,11 +123,11 @@ def _fallback_chat_answer(listing_data: dict, question: str) -> str:
             f"with {defect_str}. {inspection.get('usability_note', '')}"
         ).strip()
 
-    if any(k in q for k in ("price", "cost", "worth", "fair", "cheap", "expensive", "repair")):
+    if any(k in q for k in ("price", "cost", "worth", "fair", "cheap", "expensive", "repair", "rupee", "inr")):
         rec = pricing.get("recommended_price", 0)
         lo = pricing.get("min_price", 0)
         hi = pricing.get("max_price", 0)
-        return f"The fair resale price is ${rec:.2f} (range ${lo:.2f}–${hi:.2f}) based on {inspection.get('severity', 'verified')} condition."
+        return f"The fair resale price is ₹{rec:,.0f} (range ₹{lo:,.0f}–₹{hi:,.0f}) based on {inspection.get('severity', 'verified')} condition."
 
     if any(k in q for k in ("trust", "seller", "reliable", "scam", "fraud", "authentic", "legit")):
         return (
@@ -130,9 +136,9 @@ def _fallback_chat_answer(listing_data: dict, question: str) -> str:
             f"and this photo is marked {fraud.get('fraud_status', 'Unknown')}."
         )
 
-    return listing_data.get("concierge_summary", {}).get(
-        "buyer_explanation",
-        f"This {listing_data.get('product_name', 'item')} is graded {grade.get('grade', 'N/A')} ({inspection.get('severity', 'Unknown')}) with a recommended price of ${pricing.get('recommended_price', 0):.2f}."
+    return (
+        f"{product_name} is graded {grade.get('grade', 'N/A')} ({inspection.get('severity', 'Unknown')}) "
+        f"with a fair price of ₹{pricing.get('recommended_price', 0):,.0f}, sold by {seller.get('name', 'Unknown Seller')}."
     )
 
 
