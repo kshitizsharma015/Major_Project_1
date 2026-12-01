@@ -24,7 +24,7 @@ from tools.pricing_trust_tools import get_seller_trust
 app = FastAPI(title="TrustLens AI")
 
 allowed_origins_env = os.getenv("ALLOWED_ORIGINS", "*")
-allowed_origins = [o.strip() for o in allowed_origins_env.split(",") if o.strip()]
+allowed_origins = [o.strip().rstrip("/") for o in allowed_origins_env.split(",") if o.strip()]
 
 app.add_middleware(
     CORSMiddleware,
