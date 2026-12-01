@@ -2,7 +2,7 @@
 title: TrustLens AI Backend
 emoji: 🛡️
 colorFrom: indigo
-colorTo: cyan
+colorTo: blue
 sdk: gradio
 python_version: "3.11"
 app_file: app.py
