@@ -1,13 +1,14 @@
 services:
   - type: web
-    name: trustlens-ai-backend
-    runtime: python
-    rootDir: backend
-    plan: free
-    buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    name: trustlens-ai-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
     envVars:
-      - key: GEMINI_API_KEY
+      - key: VITE_API_BASE_URL
         sync: false
-      - key: ALLOWED_ORIGINS
-        value: "*"
