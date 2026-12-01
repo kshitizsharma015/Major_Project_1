@@ -7,4 +7,3 @@ pillow
 imagehash
 pydantic
 python-dotenv
-gradio
