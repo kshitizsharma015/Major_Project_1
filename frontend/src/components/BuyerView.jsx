@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import InspectionCertificate from './InspectionCertificate'
+import { API_BASE_URL } from '../config'
 import {
   Shield, Eye, DollarSign, Users, MessageSquare, Send,
   CheckCircle, AlertCircle, Info, Package, AlertTriangle,
@@ -60,7 +61,7 @@ export default function BuyerView({ initialListingId }) {
   const [showCertificate, setShowCertificate] = useState(false)
 
   useEffect(() => {
-    fetch('http://localhost:8000/api/listings')
+    fetch(`${API_BASE_URL}/api/listings`)
       .then(r => r.json())
       .then(data => {
         const list = data.listings || []
@@ -77,7 +78,7 @@ export default function BuyerView({ initialListingId }) {
   useEffect(() => {
     if (!selectedListingId) return
     setDetailLoading(true)
-    fetch('http://localhost:8000/api/listings/' + selectedListingId)
+    fetch(`${API_BASE_URL}/api/listings/` + selectedListingId)
       .then(r => r.json())
       .then(data => {
         setSelectedListing(data)
@@ -96,7 +97,7 @@ export default function BuyerView({ initialListingId }) {
     setSending(true)
 
     try {
-      const resp = await fetch('http://localhost:8000/api/chat', {
+      const resp = await fetch(`${API_BASE_URL}/api/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({
@@ -191,7 +192,7 @@ export default function BuyerView({ initialListingId }) {
   const angleList = Object.keys(imageUrls).map(angle => ({
     id: angle,
     label: ANGLE_LABELS[angle] || angle,
-    url: 'http://localhost:8000' + imageUrls[angle]
+    url: API_BASE_URL + imageUrls[angle]
   }))
   const galleryImages = angleList.length > 0 ? angleList : [{ id: 'placeholder', label: 'No images', url: null }]
 

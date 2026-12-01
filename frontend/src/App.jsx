@@ -7,6 +7,7 @@ import LoginPage from './components/LoginPage'
 import SellerUpload from './components/SellerUpload'
 import BuyerView from './components/BuyerView'
 import DisputeCenter from './components/DisputeCenter'
+import { API_BASE_URL } from './config'
 import './App.css'
 
 const STORAGE_KEY = 'trustlens_user'
@@ -143,7 +144,7 @@ function App() {
 
   const handleResetDemo = () => {
     if (!window.confirm('Reset demo data? This will clear all listings and uploads.')) return
-    fetch('http://localhost:8000/api/admin/reset', { method: 'POST' })
+    fetch(`${API_BASE_URL}/api/admin/reset`, { method: 'POST' })
       .then((res) => {
         if (!res.ok) throw new Error('Reset failed')
         showToast('Demo data cleared', 'success')

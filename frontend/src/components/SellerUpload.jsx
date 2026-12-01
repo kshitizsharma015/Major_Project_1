@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { API_BASE_URL } from '../config'
 import {
   Upload, Package, DollarSign, ArrowRight, CheckCircle, Loader2,
   Shield, AlertTriangle, Eye, MessageSquare, Image as ImageIcon,
@@ -57,7 +58,7 @@ export default function SellerUpload({ onAnalysisComplete, defaultSellerId }) {
   const [result, setResult] = useState(null)
 
   useEffect(() => {
-    fetch('http://localhost:8000/api/sellers')
+    fetch(`${API_BASE_URL}/api/sellers`)
       .then(r => r.json())
       .then(data => {
         const list = Object.entries(data.sellers || {}).map(([id, s]) => ({
@@ -75,7 +76,7 @@ export default function SellerUpload({ onAnalysisComplete, defaultSellerId }) {
 
   const fetchSessionCode = () => {
     setSessionCodeError(null)
-    fetch('http://localhost:8000/api/session-code')
+    fetch(`${API_BASE_URL}/api/session-code`)
       .then(r => r.json())
       .then(data => setSessionCode(data.session_code))
       .catch(err => setSessionCodeError(err.message))
@@ -161,7 +162,7 @@ export default function SellerUpload({ onAnalysisComplete, defaultSellerId }) {
     if (sessionCode) fd.append('session_code', sessionCode)
 
     try {
-      const resp = await fetch('http://localhost:8000/api/analyze', {
+      const resp = await fetch(`${API_BASE_URL}/api/analyze`, {
         method: 'POST',
         body: fd
       })

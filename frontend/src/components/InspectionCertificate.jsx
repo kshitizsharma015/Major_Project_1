@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import html2canvas from 'html2canvas'
 import jsPDF from 'jspdf'
 import { Loader2, Download } from 'lucide-react'
+import { API_BASE_URL } from '../config'
 
 const GRADE_STYLE = {
   A: { label: 'Grade A — Like New / Excellent', bg: '#ecfdf5', text: '#065f46', border: '#a7f3d0' },
@@ -43,7 +44,7 @@ export default function InspectionCertificate({ listing, onClose }) {
     listing.image_urls?.back ||
     listing.image_urls?.sides_ports ||
     null
-  const imageUrl = primaryImageUrl ? 'http://localhost:8000' + primaryImageUrl : null
+  const imageUrl = primaryImageUrl ? API_BASE_URL + primaryImageUrl : null
 
   const truncatedHash = listing.verification_hash ? listing.verification_hash.substring(0, 24) + '...' : 'N/A'
   const severity = inspection.severity || 'Unknown'

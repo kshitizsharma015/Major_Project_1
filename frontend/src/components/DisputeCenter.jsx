@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { API_BASE_URL } from '../config'
 import {
   AlertTriangle, CheckCircle, Image as ImageIcon, Send, Shield,
   AlertCircle, Gavel, MessageSquare, ChevronDown, X, Loader2, Scale
@@ -55,7 +56,7 @@ export default function DisputeCenter() {
   const [disputeResult, setDisputeResult] = useState(null)
 
   useEffect(() => {
-    fetch('http://localhost:8000/api/listings')
+    fetch(`${API_BASE_URL}/api/listings`)
       .then(r => r.json())
       .then(data => {
         const list = data.listings || []
@@ -70,7 +71,7 @@ export default function DisputeCenter() {
 
   useEffect(() => {
     if (!selectedListingId) return
-    fetch('http://localhost:8000/api/listings/' + selectedListingId)
+    fetch(`${API_BASE_URL}/api/listings/` + selectedListingId)
       .then(r => r.json())
       .then(data => setSelectedListing(data))
       .catch(console.error)
@@ -110,7 +111,7 @@ export default function DisputeCenter() {
     fd.append('buyer_claim', buyerClaim)
 
     try {
-      const resp = await fetch('http://localhost:8000/api/dispute', {
+      const resp = await fetch(`${API_BASE_URL}/api/dispute`, {
         method: 'POST',
         body: fd
       })
@@ -168,7 +169,7 @@ export default function DisputeCenter() {
     selectedListing?.image_urls?.back ||
     selectedListing?.image_urls?.sides_ports ||
     null
-  const originalImageUrl = primaryImageUrl ? 'http://localhost:8000' + primaryImageUrl : null
+  const originalImageUrl = primaryImageUrl ? API_BASE_URL + primaryImageUrl : null
   const verdict = disputeResult
     ? (VERDICT_CONFIG[disputeResult.recommended_action] || VERDICT_CONFIG['Request More Evidence'])
     : VERDICT_CONFIG['Request More Evidence']
